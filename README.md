@@ -33,7 +33,8 @@ ban du phong tren Kaggle (xem `data/download_data.py`).
 ## Nhom
 | Thanh vien | MSSV | Phan cong |
 |---|---|---|
-| [Ho ten] | [MSSV] | |
+| Huỳnh Như Ý  | [MSSV] | |
+| Phạm Thị Anh Thư  | [MSSV] |
 
 ## Khai bao dung AI
 Nhom dung cong cu AI ho tro hoc va viet ma; se khai bao day du trong bao cao.
