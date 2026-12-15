@@ -1,86 +1,96 @@
 # ML01 - Sàng lọc nguy cơ tiểu đường từ khảo sát sức khỏe cộng đồng
 
 Học phần Học máy. Bài toán phân loại nhị phân mất cân bằng lớp trên
-CDC Diabetes Health Indicators (UCI ID 891, BRFSS 2015, DOI 10.24432/C53919).
+**CDC Diabetes Health Indicators** (UCI ID 891, BRFSS 2015, DOI 10.24432/C53919
+— `253.680` dòng, `21` đặc trưng đầu vào, nhãn `Diabetes_binary` với tỷ lệ lớp
+dương ~`13,93%`).
 
 ## Cài đặt
 
-Yêu cầu: Python 3.10 - 3.13 và Git.
-
-```bash
-git clone <link-kho-git> && cd <ten-thu-muc>
+```powershell
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m ipykernel install --user --name ml01-d --display-name "Python 3 (.venv Drive D)"
 ```
 
-`requirements.txt` hiện chỉ cài các thư viện đủ cho Mốc 2. Các thư viện của
-Mốc 3 - 4 (`joblib`, `shap`, `streamlit`, `imbalanced-learn`) đang được
-comment sẵn trong file, bỏ dấu `#` khi cần.
+Trên macOS/Linux: kích hoạt môi trường ảo bằng `source .venv/bin/activate`.
 
 ## Tải dữ liệu
 
-```bash
+```powershell
 python data/download_data.py
 ```
 
-Script tải bản đầy đủ (253.680 dòng, **không** cân bằng lại) về
-`data/raw/diabetes_raw.csv` (không đưa lên Git) rồi in ra các số kiểm tra:
-21 đặc trưng, 0 giá trị thiếu, tỷ lệ lớp dương ≈ 13,9%, 24.206 dòng trùng
-khi bỏ cột ID. Nếu không tải được từ UCI, dùng bản dự phòng trên Kaggle
-(`alexteboul/diabetes-health-indicators-dataset`, file
-`diabetes_binary_health_indicators_BRFSS2015.csv`), đặt vào `data/raw/` và đổi
-tên thành `diabetes_raw.csv`.
+Dữ liệu lưu ở `data/raw/diabetes_raw.csv` (không đưa lên Git). Nếu không tải được
+từ UCI, dùng bản dự phòng trên Kaggle (xem `data/download_data.py`).
 
-## Chạy notebook (Mốc 2)
+## Chạy nhanh kiểm tra
 
-Mở Jupyter từ thư mục gốc của dự án:
+Chạy nối tiếp hai notebook `01_eda_preprocessing_nhuy.ipynb` và
+`02_split_metrics_anhthu.ipynb` từ thư mục gốc của dự án:
 
-```bash
-jupyter lab
+```powershell
+@'
+import nbformat
+from nbclient import NotebookClient
+
+for path in [
+    "notebooks/01_eda_preprocessing_nhuy.ipynb",
+    "notebooks/02_split_metrics_anhthu.ipynb",
+]:
+    print("Running:", path)
+    nb = nbformat.read(open(path, encoding="utf-8"), as_version=4)
+    NotebookClient(nb, kernel_name="ml01-d").execute()
+    nbformat.write(nb, open(path, "w", encoding="utf-8"))
+    print("Done:", path)
+'@ | Set-Content -Path run_notebooks.py -Encoding utf8
+
+python run_notebooks.py
+Remove-Item run_notebooks.py
 ```
-
-Chạy lần lượt, mỗi notebook bằng **Restart & Run All**:
-
-| Thứ tự | Notebook | Nội dung | Đầu ra |
-|---|---|---|---|
-| 1 | `notebooks/01_eda_preprocessing_nhuy.ipynb` | Tổng quan dữ liệu, EDA, tương quan Spearman, chất lượng dữ liệu, kế hoạch tiền xử lý | Hình trong `reports/figures/` |
-| 2 | `notebooks/02_split_metrics_anhthu.ipynb` | Chia Train/Val/Test và hàm chỉ số đánh giá | Kích thước và tỷ lệ lớp dương của từng tập |
-
-Cả hai notebook tự tìm thư mục gốc (thư mục chứa `data/`) và đọc
-`data/raw/diabetes_raw.csv`, nên chạy được từ thư mục gốc hoặc từ `notebooks/`.
-Notebook 01 tự tải dữ liệu nếu chưa có file.
-
-Quy ước Mốc 2:
-- Chia **stratified** 60% / 20% / 20% (Train / Validation / Test), `random_state=42`.
-  Kết quả kỳ vọng: 152.208 / 50.736 / 50.736 dòng, tỷ lệ lớp dương 0,1393 ở cả ba tập.
-- Mọi phép học tham số (phân vị chặn BMI, chuẩn hóa) chỉ `fit` trên Train.
-  Tập Test không dùng cho tới Mốc 4.
-- Chỉ số chính: PR-AUC, Precision tại Recall ≥ 0,80, ROC-AUC, Brier.
 
 ## Cấu trúc
 
-- `data/` script tải dữ liệu + `data_dictionary.csv` (từ điển 21 đặc trưng)
-- `notebooks/` 01_eda_preprocessing, 02_split_metrics (Mốc 3 thêm notebook mô hình)
-- `src/` hàm tiền xử lý, đặc trưng, huấn luyện, đánh giá
-- `models/` mô hình đã huấn luyện (joblib) hoặc link tải
-- `app/` ứng dụng Streamlit
-- `reports/` báo cáo, slide, `figures/`
+- `data/`: script tải (`download_data.py`), `data_dictionary.csv` và `raw/diabetes_raw.csv` (bỏ qua trên Git)
+- `notebooks/`: `01_eda_preprocessing_nhuy.ipynb`, `02_split_metrics_anhthu.ipynb` (và các notebook bước tiếp theo)
+- `src/`: hàm tiền xử lý, đặc trưng, huấn luyện, đánh giá
+- `models/`: mô hình đã huấn luyện (joblib) hoặc link tải
+- `app/`: ứng dụng Streamlit
+- `reports/`: báo cáo, slide, hình ảnh (`reports/figures/`)
 
 ## Tiến độ
 
 - [x] Mốc 1 (Tuần 1): đề xuất, tải dữ liệu, từ điển dữ liệu, phân công, kho Git
-- [x] Mốc 2 (Tuần 2): EDA, kế hoạch tiền xử lý, cách chia dữ liệu và lý do, chỉ số đánh giá
-- [ ] Mốc 3 (Tuần 3): baseline + ≥ 3 mô hình, kết quả trên Validation, 5 slide
-- [ ] Mốc 4 (Tuần 4): mô hình cuối, kết quả Test, phân tích lỗi, demo
-- [ ] Mốc 5 (Tuần thi): nộp đủ sản phẩm, thuyết trình và vấn đáp
+- [x] Mốc 2 (Tuần 2): EDA, kế hoạch tiền xử lý, cách chia dữ liệu (Train 60% = 152.208,
+  Val 20% = 50.736, Test 20% = 50.736, `random_state=42`, stratify), chỉ số (PR_AUC,
+  ROC_AUC, Brier, Precision_at_Recall_0.80) — đã chạy đối chiếu 2 notebook
+  (`01_eda_preprocessing_nhuy.ipynb` và `02_split_metrics_anhthu.ipynb`)
+- [ ] Mốc 3 (Tuần 3): baseline + >= 3 mô hình
+- [ ] Mốc 4 (Tuần 4): mô hình cuối, test, phân tích lỗi, demo
+
+### Quyết định còn mở và việc cần làm ở Mốc 3
+
+- **Dòng trùng lặp (24.206 dòng, 9,54%):** đề xuất **giữ toàn bộ 253.680 dòng** làm bản
+  chính, vì các bản sao thừa gần như toàn là lớp âm (lớp dương chỉ 1,03%) nên xóa đi sẽ làm
+  tỷ lệ mắc tăng từ 13,93% lên 15,29%. Ở Mốc 3 chạy thêm một lần trên bản
+  `drop_duplicates()` để so PR-AUC trên Validation; quyết định cuối cùng chốt cùng nhóm
+  khi ghép notebook. Hiện notebook 02 đang chia trên đủ 253.680 dòng.
+- **Rủi ro rò rỉ dữ liệu:** cùng một hồ sơ (cùng 21 đặc trưng) có thể nằm ở cả Train và
+  Test do dòng trùng. Cần kiểm chứng ở Mốc 3 xem việc này có làm lệch PR-AUC và
+  Precision/Recall hay không.
+- **Các so sánh đã lên kế hoạch (đều đánh giá trên Validation):** BMI giữ nguyên so với
+  chặn ngưỡng phân vị 1–99; `MentHlth`/`PhysHlth` giữ nguyên số ngày so với thêm đặc trưng
+  nhóm 0 / 1–29 / 30; xử lý mất cân bằng bằng `class_weight="balanced"` so với chỉnh ngưỡng
+  quyết định (SMOTE là tùy chọn, chỉ áp dụng trên train).
 
 ## Nhóm
 
 | Thành viên | MSSV | Phân công |
 |---|---|---|
-| Huỳnh Như Ý | [MSSV] | EDA, chất lượng dữ liệu, kế hoạch tiền xử lý (Mục 1, 2, 3 notebook 01) |
-| Phạm Thị Anh Thư | [MSSV] | Chia dữ liệu và chỉ số đánh giá (notebook 02) |
+| Huỳnh Như Ý | [MSSV] | EDA, tiền xử lý (`01_eda_preprocessing_nhuy.ipynb`), luật baseline, đánh giá theo phân nhóm, giao diện bảng hỏi |
+| Phạm Thị Anh Thư | [MSSV] | Đặc trưng, chia tập & chỉ số đánh giá (`02_split_metrics_anhthu.ipynb`), huấn luyện/tinh chỉnh mô hình, phân tích ngưỡng & hiệu chỉnh xác suất, giao diện nhân viên y tế |
 
 ## Khai báo dùng AI
 
