@@ -1,0 +1,23 @@
+﻿stt,ten_cot,y_nghia,kieu,mien_gia_tri
+0,Diabetes_binary,Nhãn: tiền tiểu đường/tiểu đường,nhị phân,0 = không; 1 = có
+1,HighBP,Từng được báo huyết áp cao,nhị phân,0/1
+2,HighChol,Từng được báo cholesterol cao,nhị phân,0/1
+3,CholCheck,Có kiểm tra cholesterol trong 5 năm qua,nhị phân,0/1
+4,BMI,Chỉ số khối cơ thể,số nguyên,12–98 (đã kiểm tra trên dữ liệu)
+5,Smoker,Đã hút ít nhất 100 điếu thuốc trong đời,nhị phân,0/1
+6,Stroke,Từng bị đột quỵ,nhị phân,0/1
+7,HeartDiseaseorAttack,Bệnh mạch vành hoặc nhồi máu cơ tim,nhị phân,0/1
+8,PhysActivity,Có vận động thể chất trong 30 ngày qua (ngoài công việc),nhị phân,0/1
+9,Fruits,Ăn trái cây ít nhất 1 lần/ngày,nhị phân,0/1
+10,Veggies,Ăn rau ít nhất 1 lần/ngày,nhị phân,0/1
+11,HvyAlcoholConsump,"Uống rượu bia nhiều (nam >14, nữ >7 ly/tuần)",nhị phân,0/1
+12,AnyHealthcare,Có bảo hiểm/bảo hiểm y tế,nhị phân,0/1
+13,NoDocbcCost,Không đi khám vì chi phí trong 12 tháng qua,nhị phân,0/1
+14,GenHlth,Sức khỏe tự đánh giá,thứ bậc,1 (tuyệt vời) – 5 (kém)
+15,MentHlth,Số ngày sức khỏe tinh thần không tốt (30 ngày qua),số nguyên,0–30
+16,PhysHlth,Số ngày sức khỏe thể chất không tốt (30 ngày qua),số nguyên,0–30
+17,DiffWalk,Khó khăn khi đi bộ hoặc leo cầu thang,nhị phân,0/1
+18,Sex,Giới tính,nhị phân,0 = nữ; 1 = nam
+19,Age,Nhóm tuổi (13 nhóm),thứ bậc,1 (18–24) – 13 (từ 80 trở lên)
+20,Education,Trình độ học vấn,thứ bậc,1–6
+21,Income,Thu nhập hộ gia đình,thứ bậc,1–8

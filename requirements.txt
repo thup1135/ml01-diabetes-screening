@@ -1,8 +1,8 @@
 # ML01 - Sàng lọc nguy cơ tiểu đường (CDC BRFSS 2015)
-# Python 3.10 - 3.13 (nhóm chạy notebook bằng Python 3.13).
+# Python 3.10 trở lên (đã chạy được trên Python 3.13 và 3.14).
 # Cài đặt: pip install -r requirements.txt
 
-# =====(EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
+# ===== Dữ liệu và mô hình (EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
 numpy>=2.1          # np.quantile, np.clip trong QuantileClipper
 pandas>=2.2.3       # đọc CSV, groupby, duplicated
 matplotlib>=3.9     # biểu đồ EDA (savefig vào reports/figures)
@@ -12,5 +12,5 @@ requests>=2.31      # tải dữ liệu từ UCI (download_data.py và notebook 
 # ===== Chạy notebook =====
 jupyterlab>=4.0     # hoặc dùng Google Colab / VS Code thì có thể bỏ dòng này
 ipykernel>=6.29
-nbformat>=5.9       # chỉ cần cho fix_path.py
+nbformat>=5.9       # đọc/ghi notebook khi chạy tự động (xem README)
 
