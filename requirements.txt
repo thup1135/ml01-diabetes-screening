@@ -1,9 +1,21 @@
-pandas>=2.0
-numpy>=1.24
-matplotlib>=3.7
-scikit-learn>=1.3
-shap>=0.44
-streamlit>=1.30
-joblib>=1.3
-requests>=2.31
-imbalanced-learn>=0.11  # tuy chon (SMOTE, chi ap dung tren train)
+# ML01 - Sàng lọc nguy cơ tiểu đường (CDC BRFSS 2015)
+# Python 3.10 - 3.13 (nhóm chạy notebook bằng Python 3.13).
+# Cài đặt: pip install -r requirements.txt
+
+# ===== Mốc 2 (EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
+numpy>=2.1          # np.quantile, np.clip trong QuantileClipper
+pandas>=2.2.3       # đọc CSV, groupby, duplicated
+matplotlib>=3.9     # biểu đồ EDA (savefig vào reports/figures)
+scikit-learn>=1.5.2 # train_test_split, Pipeline, ColumnTransformer, StandardScaler, metrics
+requests>=2.31      # tải dữ liệu từ UCI (download_data.py và notebook 01)
+
+# ===== Chạy notebook =====
+jupyterlab>=4.0     # hoặc dùng Google Colab / VS Code thì có thể bỏ dòng này
+ipykernel>=6.29
+nbformat>=5.9       # chỉ cần cho fix_path.py
+
+# ===== Mốc 3 - 4 (chưa dùng ở Mốc 2, bỏ comment khi tới mốc đó) =====
+# joblib>=1.3             # lưu / nạp mô hình
+# shap>=0.44              # giải thích mô hình
+# streamlit>=1.30         # ứng dụng demo
+# imbalanced-learn>=0.11  # tùy chọn (SMOTE, chỉ áp dụng trên train)
