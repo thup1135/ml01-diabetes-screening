@@ -2,7 +2,7 @@
 # Python 3.10 - 3.13 (nhóm chạy notebook bằng Python 3.13).
 # Cài đặt: pip install -r requirements.txt
 
-# ===== Mốc 2 (EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
+# =====(EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
 numpy>=2.1          # np.quantile, np.clip trong QuantileClipper
 pandas>=2.2.3       # đọc CSV, groupby, duplicated
 matplotlib>=3.9     # biểu đồ EDA (savefig vào reports/figures)
@@ -14,8 +14,3 @@ jupyterlab>=4.0     # hoặc dùng Google Colab / VS Code thì có thể bỏ d�
 ipykernel>=6.29
 nbformat>=5.9       # chỉ cần cho fix_path.py
 
-# ===== Mốc 3 - 4 (chưa dùng ở Mốc 2, bỏ comment khi tới mốc đó) =====
-# joblib>=1.3             # lưu / nạp mô hình
-# shap>=0.44              # giải thích mô hình
-# streamlit>=1.30         # ứng dụng demo
-# imbalanced-learn>=0.11  # tùy chọn (SMOTE, chỉ áp dụng trên train)
