@@ -1,6 +1,7 @@
 data/raw/
 data/processed/
 *.csv
+!data/data_dictionary.csv
 __pycache__/
 .ipynb_checkpoints/
 .venv/
