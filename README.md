@@ -71,7 +71,7 @@ vẫn được giữ lại, đều chạy được độc lập từ thư mục 
   (từ `01_eda_preprocessing_nhuy.ipynb` và `02_split_metrics_anhthu.ipynb`)
 - [x] Mốc 3 (Tuần 3): baseline + 4 mô hình (LR, Decision Tree, Random Forest, HistGradientBoosting); tốt nhất trên Validation: HistGradientBoosting, PR-AUC 0,4346. Slide: `reports/slides_m3.pptx`
 
-Chạy lại Mốc 3: `python data/download_data.py`, sau đó chạy `notebooks/03_baseline_linear_nhuy.ipynb` rồi `notebooks/03_models_trees_anhthu.ipynb` (lần đầu, phần mô hình cây mất hơn 20 phút)
+Chạy lại Mốc 3: `python data/download_data.py`, sau đó chạy `notebooks/03_models_final.ipynb` (bản gộp của `03_baseline_linear_nhuy.ipynb` và `03_models_trees_anhthu.ipynb`) (lần đầu, phần mô hình cây mất hơn 20 phút)
 - [ ] Mốc 4 (Tuần 4): mô hình cuối, test, phân tích lỗi, demo
 
 ### Quyết định còn mở và việc cần làm ở Mốc 3
