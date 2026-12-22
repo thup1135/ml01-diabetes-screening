@@ -28,7 +28,7 @@ từ UCI, dùng bản dự phòng trên Kaggle (xem `data/download_data.py`).
 
 ## Chạy nhanh kiểm tra
 
-Chạy notebook ghép `01_eda_final.ipynb` (Mục 1–3 của Như Ý, Mục 4–5 của Anh Thư) từ
+Chạy notebook ghép `02_eda_final.ipynb` (Mục 1–3 của Như Ý, Mục 4–5 của Anh Thư) từ
 thư mục gốc của dự án:
 
 ```powershell
@@ -37,7 +37,7 @@ import nbformat
 from nbclient import NotebookClient
 
 for path in [
-    "notebooks/01_eda_final.ipynb",
+    "notebooks/02_eda_final.ipynb",
 ]:
     print("Running:", path)
     nb = nbformat.read(open(path, encoding="utf-8"), as_version=4)
@@ -56,7 +56,7 @@ vẫn được giữ lại, đều chạy được độc lập từ thư mục 
 ## Cấu trúc
 
 - `data/`: script tải (`download_data.py`), `data_dictionary.csv` và `raw/diabetes_raw.csv` (bỏ qua trên Git)
-- `notebooks/`: `01_eda_preprocessing_nhuy.ipynb`, `02_split_metrics_anhthu.ipynb`, `01_eda_final.ipynb` (bản ghép Mốc 2) và các notebook bước tiếp theo
+- `notebooks/`: `01_eda_preprocessing_nhuy.ipynb`, `02_split_metrics_anhthu.ipynb`, `02_eda_final.ipynb` (bản ghép Mốc 2) và các notebook bước tiếp theo
 - `src/`: hàm tiền xử lý, đặc trưng, huấn luyện, đánh giá
 - `models/`: mô hình đã huấn luyện (joblib) hoặc link tải
 - `app/`: ứng dụng Streamlit
@@ -67,7 +67,7 @@ vẫn được giữ lại, đều chạy được độc lập từ thư mục 
 - [x] Mốc 1 (Tuần 1): đề xuất, tải dữ liệu, từ điển dữ liệu, phân công, kho Git
 - [x] Mốc 2 (Tuần 2): EDA, kế hoạch tiền xử lý, cách chia dữ liệu (Train 60% = 152.208,
   Val 20% = 50.736, Test 20% = 50.736, `random_state=42`, stratify), chỉ số (PR_AUC,
-  ROC_AUC, Brier, Precision_at_Recall_0.80) — đã ghép thành `01_eda_final.ipynb`
+  ROC_AUC, Brier, Precision_at_Recall_0.80) — đã ghép thành `02_eda_final.ipynb`
   (từ `01_eda_preprocessing_nhuy.ipynb` và `02_split_metrics_anhthu.ipynb`)
 - [x] Mốc 3 (Tuần 3): baseline + 4 mô hình (LR, Decision Tree, Random Forest, HistGradientBoosting); tốt nhất trên Validation: HistGradientBoosting, PR-AUC 0,4346. Slide: `reports/slides_m3.pptx`
 
