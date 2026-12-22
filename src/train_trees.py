@@ -1,10 +1,27 @@
-"""Tinh chỉnh Decision Tree, Random Forest và HistGradientBoosting (CV chỉ trên Train)."""
-import time
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
-from .evaluate import SEED
+"""Tinh chỉnh Decision Tree, Random Forest, HistGradientBoosting: random search, CV 5-fold chỉ trên Train.
 
+Điểm của từng (tổ hợp, fold) được lưu vào data/processed/ (không đưa lên Git) để chạy bị ngắt thì chạy tiếp.
+Muốn tính lại từ đầu: xóa thư mục data/processed/.
+"""
+import hashlib
+import json
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+from sklearn.base import clone
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.metrics import average_precision_score
+from sklearn.model_selection import ParameterSampler, StratifiedKFold
+from sklearn.tree import DecisionTreeClassifier
+
+from .evaluate import ROOT, SEED
+
+CACHE = ROOT / "data" / "processed"
+N_FOLDS = 5
+
+# tên: (mô hình, không gian tìm kiếm, số tổ hợp thử)
 SPACES = {
     "DecisionTree": (
         DecisionTreeClassifier(random_state=SEED),
@@ -28,12 +45,38 @@ SPACES = {
 }
 
 
-def tune(name, X, y, n_iter=None):
-    """Trả về (mô hình đã fit trên toàn Train, đối tượng search, số giây)."""
-    model, space, default_iter = SPACES[name]
-    cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
-    search = RandomizedSearchCV(model, space, n_iter=n_iter or default_iter, cv=cv,
-                                scoring="average_precision", random_state=SEED, verbose=1)
-    start = time.time()
-    search.fit(X, y)
-    return search.best_estimator_, search, time.time() - start
+def tune(name, X, y):
+    """Trả về (mô hình đã fit trên toàn Train, thông tin tìm kiếm)."""
+    model, space, n_iter = SPACES[name]
+    CACHE.mkdir(parents=True, exist_ok=True)
+    log = CACHE / f"cv_{name}.json"
+    done = json.loads(log.read_text()) if log.exists() else {}
+    folds = list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=SEED).split(X, y))
+    results = []
+    for params in ParameterSampler(space, n_iter, random_state=SEED):
+        scores, secs = [], 0.0
+        for k, (tr, te) in enumerate(folds):
+            key = f"{json.dumps(params, sort_keys=True)}|{k}"
+            if key not in done:
+                t = time.time()
+                m = clone(model).set_params(**params).fit(X.iloc[tr], y.iloc[tr])
+                s = average_precision_score(y.iloc[te], m.predict_proba(X.iloc[te])[:, 1])
+                done[key] = [float(s), time.time() - t]
+                log.write_text(json.dumps(done))
+            scores.append(done[key][0])
+            secs += done[key][1]
+        results.append((float(np.mean(scores)), float(np.std(scores)), params, secs))
+    mean, std, params, _ = max(results, key=lambda r: r[0])
+
+    tag = hashlib.md5(json.dumps(params, sort_keys=True).encode()).hexdigest()[:8]
+    path = CACHE / f"best_{name}_{tag}.joblib"
+    if path.exists():
+        best, refit = joblib.load(path)
+    else:
+        t = time.time()
+        best = clone(model).set_params(**params).fit(X, y)
+        refit = time.time() - t
+        joblib.dump((best, refit), path)
+    info = {"cv_mean": mean, "cv_std": std, "params": params, "n_iter": n_iter,
+            "seconds": sum(r[3] for r in results) + refit}
+    return best, info
