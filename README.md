@@ -1,106 +1,52 @@
-# ML01 - Sàng lọc nguy cơ tiểu đường từ khảo sát sức khỏe cộng đồng
+# ML01 · Sàng lọc nguy cơ tiểu đường
 
-Học phần Học máy. Bài toán phân loại nhị phân mất cân bằng lớp trên
-**CDC Diabetes Health Indicators** (UCI ID 891, BRFSS 2015, DOI 10.24432/C53919
-— `253.680` dòng, `21` đặc trưng đầu vào, nhãn `Diabetes_binary` với tỷ lệ lớp
-dương ~`13,93%`).
+Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dùng 21 đặc trưng tự khai để ước lượng khả năng mang nhãn tiền tiểu đường hoặc tiểu đường. Công cụ học tập, không thay thế chẩn đoán y khoa. Dữ liệu Hoa Kỳ năm 2015 chưa được kiểm định tại Việt Nam.
 
-## Cài đặt
+## Hồ sơ theo mốc
 
-```powershell
+| Mốc | Sản phẩm |
+|---|---|
+| 1 · Đề xuất | [Đề xuất 2 trang tổng hợp lại](reports/de_xuat_m1.pdf) · [Từ điển](data/data_dictionary.csv) · [Kho Git](https://github.com/thup1135/ml01-diabetes-screening) |
+| 2 · EDA | [Notebook gộp](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
+| 3 · Thực nghiệm | [Notebook mô hình](notebooks/03_models_final.ipynb) · [Validation](reports/results_m3.csv) · [Ảnh hưởng của đặc trưng](reports/ablation_m3.csv) · [Bảng hỏi 10 biến](reports/bang_hoi_10.md) · [Slide giữa kỳ](reports/slides_m3.pptx) |
+| 4 · Đánh giá và demo | [Notebook lỗi](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
+| 5 · Tổng kết | [Báo cáo 15 trang](reports/bao_cao_ml01.pdf) · [15 slide](reports/slides_m5.pdf) |
+
+Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-screening/commit/ea52661) được giữ nguyên. Các bản bổ sung có tên mốc trong commit. Notebook thành phần vẫn nằm trong [notebooks](notebooks/).
+
+## Kết quả chính
+
+HistGradientBoosting đạt PR-AUC 0,4346 trên validation. Nhóm chọn ngưỡng 0,1361 tại recall 0,8003. Trên test, PR-AUC đạt 0,4279, precision 0,3038 và **recall 0,7918, chưa đạt 0,80**. Nhóm giữ ngưỡng đã chọn. Nguồn là kết quả đã lưu trong notebook 03 và 04.
+
+## Cài đặt và demo
+
+Chạy từ thư mục gốc với Python 3.12. Xem [phiên bản thư viện tối thiểu](requirements.txt).
+
+```sh
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m ipykernel install --user --name ml01-d --display-name "Python 3 (.venv Drive D)"
+python -m streamlit run app/app.py
 ```
 
-Trên macOS/Linux: kích hoạt môi trường ảo bằng `source .venv/bin/activate`.
+Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trang cán bộ đọc trực tiếp bảng validation. Khi thiếu `models/final_model.joblib`, trang người dân chỉ chạy luật BMI và tuổi như video minh họa. **Chưa đính kèm trọng số HistGB thật.** Chạy các bước sau trước khi dùng chức năng xác suất.
 
-## Tải dữ liệu
+## Tải dữ liệu và tạo mô hình
 
-```powershell
-python data/download_data.py
-```
+Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn chiếu điều kiện sử dụng của nguồn liên kết. [Bản Kaggle dự phòng](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset) ghi CC0. Chọn bộ 253.680 dòng, 21 biến, 13,93% dương tính. Không dùng bản cân bằng.
 
-Dữ liệu lưu ở `data/raw/diabetes_raw.csv` (không đưa lên Git). Nếu không tải được
-từ UCI, dùng bản dự phòng trên Kaggle (xem `data/download_data.py`).
+1. Chạy `python data/download_data.py`. Nếu đã có ZIP, thay bằng `python -m src.import_zip "duong-dan/diabetes_raw.zip"`. ZIP cần chứa `diabetes_raw.csv` hoặc `diabetes_binary_health_indicators_BRFSS2015.csv`. Lệnh nhập từ chối ghi đè. CSV nằm tại `data/raw/diabetes_raw.csv` và không đưa lên Git.
+2. Chạy `python -m src.final_eval --model-only` để huấn luyện trên train và chọn ngưỡng trên validation. Lệnh tạo mô hình cục bộ, giữ nguyên báo cáo test.
+3. Khởi động lại Streamlit với cùng môi trường Python. Chỉ nạp tệp joblib từ nguồn tin cậy.
 
-## Chạy nhanh kiểm tra
+## Tái lập và kiểm thử
 
-Chạy notebook ghép `02_eda_final.ipynb` (Mục 1–3 của Như Ý, Mục 4–5 của Anh Thư) từ
-thư mục gốc của dự án:
+- Chạy `python -m unittest discover -s tests -v` để kiểm tra giao diện và luồng tạo mô hình với dữ liệu giả lập tạm thời.
+- Dùng `jupyter lab` rồi chạy notebook gộp 02 và 03 theo thứ tự. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây.
+- Notebook 04 đọc bảng đã lưu, không cần dữ liệu thô. Chỉ khi tái lập độc lập toàn bộ đánh giá với cấu hình cố định, chạy `python -m src.final_eval` trong bản sao riêng trước notebook 04. Lệnh này ghi lại báo cáo, biểu đồ ma trận nhầm lẫn, hiệu chỉnh và mô hình. Không chọn lại ngưỡng theo test.
 
-```powershell
-@'
-import nbformat
-from nbclient import NotebookClient
+## Phân công và sử dụng AI
 
-for path in [
-    "notebooks/02_eda_final.ipynb",
-]:
-    print("Running:", path)
-    nb = nbformat.read(open(path, encoding="utf-8"), as_version=4)
-    NotebookClient(nb, kernel_name="python3").execute()
-    nbformat.write(nb, open(path, "w", encoding="utf-8"))
-    print("Done:", path)
-'@ | Set-Content -Path run_notebooks.py -Encoding utf8
-
-python run_notebooks.py
-Remove-Item run_notebooks.py
-```
-
-Hai notebook thành phần `01_eda_preprocessing_nhuy.ipynb` và `02_split_metrics_anhthu.ipynb`
-vẫn được giữ lại, đều chạy được độc lập từ thư mục gốc hoặc từ `notebooks/`.
-
-## Cấu trúc
-
-- `data/`: script tải (`download_data.py`), `data_dictionary.csv` và `raw/diabetes_raw.csv` (bỏ qua trên Git)
-- `notebooks/`: `01_eda_preprocessing_nhuy.ipynb`, `02_split_metrics_anhthu.ipynb`, `02_eda_final.ipynb` (bản ghép Mốc 2) và các notebook bước tiếp theo
-- `src/`: hàm tiền xử lý, đặc trưng, huấn luyện, đánh giá
-- `models/`: mô hình đã huấn luyện (joblib) hoặc link tải
-- `app/`: ứng dụng Streamlit
-- `reports/`: báo cáo, slide, hình ảnh (`reports/figures/`)
-
-## Tiến độ
-
-- [x] Mốc 1 (Tuần 1): đề xuất, tải dữ liệu, từ điển dữ liệu, phân công, kho Git
-- [x] Mốc 2 (Tuần 2): EDA, kế hoạch tiền xử lý, cách chia dữ liệu (Train 60% = 152.208,
-  Val 20% = 50.736, Test 20% = 50.736, `random_state=42`, stratify), chỉ số (PR_AUC,
-  ROC_AUC, Brier, Precision_at_Recall_0.80) — đã ghép thành `02_eda_final.ipynb`
-  (từ `01_eda_preprocessing_nhuy.ipynb` và `02_split_metrics_anhthu.ipynb`)
-- [x] Mốc 3 (Tuần 3): baseline + 4 mô hình (LR, Decision Tree, Random Forest, HistGradientBoosting); tốt nhất trên Validation: HistGradientBoosting, PR-AUC 0,4346. Slide: `reports/slides_m3.pptx`
-
-Chạy lại Mốc 3: `python data/download_data.py`, sau đó chạy `notebooks/03_models_final.ipynb` (bản gộp của `03_baseline_linear_nhuy.ipynb` và `03_models_trees_anhthu.ipynb`) (lần đầu, phần mô hình cây mất hơn 20 phút)
-- [ ] Mốc 4 (Tuần 4): mô hình cuối, test, phân tích lỗi, demo
-
-### Quyết định còn mở và việc cần làm ở Mốc 3
-
-- **Dòng trùng lặp (24.206 dòng, 9,54%):** đề xuất **giữ toàn bộ 253.680 dòng** làm bản
-  chính, vì các bản sao thừa gần như toàn là lớp âm (lớp dương chỉ 1,03%) nên xóa đi sẽ làm
-  tỷ lệ mắc tăng từ 13,93% lên 15,29%. Ở Mốc 3 chạy thêm một lần trên bản
-  `drop_duplicates()` để so PR-AUC trên Validation; quyết định cuối cùng chốt cùng nhóm
-  khi ghép notebook. Hiện notebook ghép đang chia trên đủ 253.680 dòng.
-- **Rủi ro rò rỉ dữ liệu:** cùng một hồ sơ (cùng 21 đặc trưng) có thể nằm ở cả Train và
-  Test do dòng trùng. Cần kiểm chứng ở Mốc 3 xem việc này có làm lệch PR-AUC và
-  Precision/Recall hay không.
-- **Các so sánh đã lên kế hoạch (đều đánh giá trên Validation):** BMI giữ nguyên so với
-  chặn ngưỡng phân vị 1–99; `MentHlth`/`PhysHlth` giữ nguyên số ngày so với thêm đặc trưng
-  nhóm 0 / 1–29 / 30; xử lý mất cân bằng bằng `class_weight="balanced"` so với chỉnh ngưỡng
-  quyết định (SMOTE là tùy chọn, chỉ áp dụng trên train).
-
-## Nhóm
-
-| Thành viên | MSSV | Phân công |
-|---|---|---|
-| Huỳnh Như Ý | [MSSV] | EDA, tiền xử lý (`01_eda_preprocessing_nhuy.ipynb`), luật baseline, đánh giá theo phân nhóm, giao diện bảng hỏi |
-| Phạm Thị Anh Thư | [MSSV] | Đặc trưng, chia tập & chỉ số đánh giá (`02_split_metrics_anhthu.ipynb`), huấn luyện/tinh chỉnh mô hình, phân tích ngưỡng & hiệu chỉnh xác suất, giao diện nhân viên y tế |
-
-## Khai báo dùng AI
-
-Nhóm dùng công cụ AI hỗ trợ học và viết mã; sẽ khai báo đầy đủ trong báo cáo.
-
-## Lưu ý
-
-Mô hình chỉ hỗ trợ sàng lọc, không thay thế chẩn đoán y khoa; dữ liệu tự khai,
-Hoa Kỳ 2015, chưa kiểm định trên người Việt Nam.
+- **Huỳnh Như Ý** phụ trách EDA, tiền xử lý, luật tham chiếu, đánh giá phân nhóm và giao diện người dân.
+- **Phạm Thị Anh Thư** phụ trách chia tập, đặc trưng, huấn luyện, tinh chỉnh, phân tích ngưỡng và giao diện cán bộ.
+- AI hỗ trợ viết và rà mã, kiểm thử, khôi phục bảng từ đầu ra notebook, biên soạn báo cáo, slide và video. Các chỉ số thực nghiệm lấy từ hồ sơ của nhóm.
