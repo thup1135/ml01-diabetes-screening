@@ -18,6 +18,19 @@ Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-scree
 
 HistGradientBoosting đạt PR-AUC 0,4346 trên validation. Nhóm chọn ngưỡng 0,1361 tại recall 0,8003. Trên test, PR-AUC đạt 0,4279, precision 0,3038 và **recall 0,7918, chưa đạt 0,80**. Nhóm giữ ngưỡng đã chọn. Nguồn là kết quả đã lưu trong notebook 03 và 04.
 
+### Đối chiếu tìm kiếm 5 fold tại Mốc 3
+
+[Bảng điểm từng fold](reports/cv_5fold_m3.csv) ghi 68 cấu hình và 340 điểm average precision. Dùng 152.208 dòng train, StratifiedKFold có xáo trộn, seed 42, scikit-learn 1.10.0 và thư mục đệm trống. Mỗi cấu hình thắng được huấn luyện lại trên toàn bộ train trước khi chấm validation. Thứ hạng tính riêng từng họ mô hình theo trung bình chưa làm tròn. Độ lệch chuẩn dùng mẫu số 5.
+
+| Mô hình | Cấu hình thử | AP trung bình CV | Độ lệch chuẩn | AP validation |
+|---|---:|---:|---:|---:|
+| Logistic Regression (LR) | 20 | 0,425281 | 0,008095 | 0,424233 |
+| Decision Tree | 20 | 0,410050 | 0,007732 | 0,411943 |
+| Random Forest | 8 | 0,429326 | 0,008618 | 0,430104 |
+| HistGradientBoosting | 20 | 0,434070 | 0,007764 | 0,434617 |
+
+Cả bốn cấu hình thắng và các chỉ số validation khớp [bảng Mốc 3 trước khi rà soát](https://github.com/thup1135/ml01-diabetes-screening/blob/c03089f/reports/results_m3.csv). Notebook riêng và notebook gộp đã thống nhất LR dùng L1, C ≈ 2,46583, không cân bằng trọng số. Trong lần chạy lại, cấu hình L2 cân bằng với C ≈ 62,20026 đứng thứ 8, C ≈ 0,46894 đứng thứ 9. Cả hai cùng hiển thị 0,42370 khi làm tròn. Bản cũ chỉ lưu một phần bảng CV nên không thể so sánh từng fold cũ. Các cột thời gian trong CSV validation giữ giá trị lần chạy gốc. Không dùng Test trong lần đối chiếu này.
+
 ## Cài đặt và demo
 
 Chạy từ thư mục gốc với Python 3.12. Xem [các phiên bản thư viện](requirements.txt).

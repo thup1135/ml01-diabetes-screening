@@ -41,3 +41,33 @@ class ValidationTest(unittest.TestCase):
             expected = 1000 * np.array([invited.mean(), (invited & y).mean(), (~invited & y).mean()])
             np.testing.assert_allclose([r.xet_nghiem, r.tim_duoc, r.bo_sot], expected,
                                        rtol=0, atol=1e-6)
+
+    def test_full_cv_report(self):
+        import ast
+        import json
+        from src.train_trees import SPACES
+
+        report = pd.read_csv(ROOT / "reports/cv_5fold_m3.csv")
+        validation = pd.read_csv(ROOT / "reports/results_m3.csv").set_index("model")
+        spaces = {"LR": (logreg_search_space(), 20)}
+        spaces.update({name: (space, count) for name, (_, space, count) in SPACES.items()})
+        self.assertEqual(set(report.model), set(spaces))
+        for name, (space, count) in spaces.items():
+            with self.subTest(model=name):
+                rows = report[report.model == name].sort_values("rank")
+                scores = rows[[f"fold{i}" for i in range(1, 6)]].to_numpy()
+                self.assertEqual(scores.shape, (count, 5))
+                self.assertTrue(((scores >= 0) & (scores <= 1)).all())
+                np.testing.assert_allclose(scores.mean(axis=1), rows["mean"], atol=1e-12, rtol=0)
+                np.testing.assert_allclose(scores.std(axis=1), rows["std"], atol=1e-12, rtol=0)
+                self.assertTrue(rows["mean"].is_monotonic_decreasing)
+                candidates = list(ParameterSampler(space, n_iter=count, random_state=42))
+                actual = [json.loads(p) for p in rows.params]
+                if name == "LR":
+                    candidates = [describe_params(p) for p in candidates]
+                    actual = [dict(p, C=round(p["C"], 5)) for p in actual]
+                    winner = json.loads(validation.loc["LogisticRegression (tinh chỉnh)", "params"])
+                else:
+                    winner = ast.literal_eval(validation.loc[name, "params"])
+                self.assertCountEqual(actual, candidates)
+                self.assertEqual(actual[0], winner)
