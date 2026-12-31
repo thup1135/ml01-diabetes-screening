@@ -113,20 +113,27 @@ _NEW_API = "alpha" in inspect.signature(LogisticRegression.__init__).parameters
 def make_logreg(C: float = 1.0, l1: bool = False, class_weight=None, max_iter: int = 2000) -> LogisticRegression:
     """Logistic Regression. C là nghịch đảo độ mạnh điều chuẩn (cách gọi quen thuộc); l1=True dùng phạt L1.
 
-    - scikit-learn >= 1.10: dùng alpha = 1/C và l1_ratio (0 = L2, 1 = L1), solver tự chọn (solver="auto").
+    - scikit-learn >= 1.10: dùng alpha = 1/C và l1_ratio (0 = L2, 1 = L1), giữ liblinear để tái lập Mốc 3.
     - scikit-learn cũ hơn: dùng C và penalty với solver liblinear.
     """
     if _NEW_API:
-        return LogisticRegression(alpha=1.0 / C, l1_ratio=1.0 if l1 else 0.0, solver="auto",
+        return LogisticRegression(alpha=1.0 / C, l1_ratio=1.0 if l1 else 0.0, solver="liblinear",
                                   class_weight=class_weight, max_iter=max_iter, random_state=SEED)
     return LogisticRegression(C=C, penalty="l1" if l1 else "l2", solver="liblinear",
                               class_weight=class_weight, max_iter=max_iter, random_state=SEED)
 
 
+class _InverseC:
+    """Giữ cùng dãy C của Mốc 3 khi scikit-learn chuyển sang alpha."""
+
+    def rvs(self, random_state=None):
+        return 1.0 / loguniform(1e-4, 1e2).rvs(random_state=random_state)
+
+
 def logreg_search_space() -> dict:
     """Không gian tìm kiếm: C từ 1e-4 đến 1e2 (log-uniform), L1 hoặc L2, có/không class_weight."""
     if _NEW_API:
-        return {"clf__alpha": loguniform(1e-2, 1e4), "clf__l1_ratio": [0.0, 1.0],
+        return {"clf__alpha": _InverseC(), "clf__l1_ratio": [1.0, 0.0],
                 "clf__class_weight": [None, "balanced"]}
     return {"clf__C": loguniform(1e-4, 1e2), "clf__penalty": ["l1", "l2"],
             "clf__class_weight": [None, "balanced"]}
