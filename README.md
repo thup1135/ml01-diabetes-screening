@@ -9,8 +9,8 @@ Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dù
 | 1 · Đề xuất | [Đề xuất 2 trang tổng hợp lại](reports/de_xuat_m1.pdf) · [Từ điển](data/data_dictionary.csv) · [Kho Git](https://github.com/thup1135/ml01-diabetes-screening) |
 | 2 · EDA | [Notebook gộp](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
 | 3 · Thực nghiệm | [Notebook mô hình](notebooks/03_models_final.ipynb) · [Validation](reports/results_m3.csv) · [Ảnh hưởng của đặc trưng](reports/ablation_m3.csv) · [Bảng hỏi 10 biến](reports/bang_hoi_10.md) · [Slide giữa kỳ](reports/slides_m3.pptx) |
-| 4 · Đánh giá và demo | [Notebook lỗi](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
-| 5 · Tổng kết | [Báo cáo 15 trang](reports/bao_cao_ml01.pdf) · [15 slide](reports/slides_m5.pdf) |
+| 4 · Đánh giá và demo | [Notebook phân tích lỗi](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Ma trận nhầm lẫn](reports/final/confusion_test.png) · [Hiệu chỉnh](reports/final/calibration_test.png) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
+| 5 · Tổng kết | [Báo cáo 16 trang](reports/bao_cao_ml01.pdf) · [15 slide](reports/slides_m5.pdf) |
 
 Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-screening/commit/ea52661) được giữ nguyên. Các bản bổ sung có tên mốc trong commit. Notebook thành phần vẫn nằm trong [notebooks](notebooks/).
 
@@ -29,7 +29,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/app.py
 ```
 
-Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và giải thích. Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu.
+Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và giải thích. Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu. Nhập giới hạn 200 lượt trên 1.000 người để xem kịch bản ngưỡng 0,26. Mục lập kế hoạch độc lập với thanh trượt và ngưỡng dùng cho cá nhân.
 
 Bản huấn luyện lại dừng ở vòng 210. PR-AUC, recall và precision trên 50.736 dòng validation khớp [kết quả Mốc 3](reports/results_m3.csv) tại ngưỡng 0,1361175167518457. Các số liệu test vẫn lấy từ lần đánh giá ban đầu.
 
@@ -43,8 +43,8 @@ Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn ch
 
 ## Tái lập và kiểm thử
 
-- Chạy `python -m unittest discover -s tests -v` để kiểm tra giao diện và luồng tạo mô hình với dữ liệu giả lập tạm thời.
-- Dùng `jupyter lab` rồi chạy notebook gộp 02 và 03 theo thứ tự. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây.
+- Chạy `python -m unittest discover -s tests -v` để kiểm tra mô hình đi kèm, giao diện, cấu hình tìm kiếm và huấn luyện thử trong thư mục tạm. Nếu có CSV gốc, bộ kiểm thử đối chiếu thêm các chỉ số validation và cả 59 dòng của bảng ngưỡng.
+- Dùng `jupyter lab` rồi chạy notebook gộp 02 và 03 theo thứ tự. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây. Để tái lập đúng kết quả hồi quy, mã giữ bộ giải liblinear của lần chạy gốc và lấy mẫu C trước khi quy đổi sang alpha = 1/C. scikit-learn 1.10.0 có cảnh báo liblinear sẽ bị loại bỏ ở bản sau.
 - Notebook 04 đọc bảng đã lưu, không cần dữ liệu thô. Chỉ khi tái lập độc lập toàn bộ đánh giá với cấu hình cố định, chạy `python -m src.final_eval` trong bản sao riêng trước notebook 04. Lệnh này ghi lại báo cáo, biểu đồ ma trận nhầm lẫn, hiệu chỉnh và mô hình. Không chọn lại ngưỡng theo test.
 
 ## Phân công và sử dụng AI
