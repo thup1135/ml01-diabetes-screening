@@ -1,15 +1,15 @@
 # ML01 · Sàng lọc nguy cơ tiểu đường
 
-Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dùng 21 đặc trưng tự khai để ước lượng khả năng mang nhãn tiền tiểu đường hoặc tiểu đường. Công cụ học tập, không thay thế chẩn đoán y khoa. Dữ liệu Hoa Kỳ năm 2015 chưa được kiểm định tại Việt Nam.
+Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dùng 21 đặc trưng tự khai để ước lượng khả năng mang nhãn Diabetes_binary dương trong khảo sát. Công cụ học tập, không thay thế chẩn đoán y khoa. Dữ liệu Hoa Kỳ năm 2015 chưa được kiểm định tại Việt Nam.
 
 ## Hồ sơ theo mốc
 
 | Mốc | Sản phẩm |
 |---|---|
 | 1 · Đề xuất | [Đề xuất 2 trang tổng hợp lại](reports/de_xuat_m1.pdf) · [Từ điển](data/data_dictionary.csv) · [Kho Git](https://github.com/thup1135/ml01-diabetes-screening) |
-| 2 · EDA | [Notebook gộp](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
+| 2 · EDA | [EDA Train-only (bổ sung)](notebooks/02_eda_train_only.ipynb) · [EDA cũ (lịch sử)](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
 | 3 · Thực nghiệm | [Notebook mô hình](notebooks/03_models_final.ipynb) · [Validation](reports/results_m3.csv) · [Ảnh hưởng của đặc trưng](reports/ablation_m3.csv) · [Bảng hỏi 10 biến](reports/bang_hoi_10.md) · [Slide giữa kỳ](reports/slides_m3.pptx) |
-| 4 · Đánh giá và demo | [Notebook phân tích lỗi](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Ma trận nhầm lẫn](reports/final/confusion_test.png) · [Hiệu chỉnh](reports/final/calibration_test.png) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
+| 4 · Đánh giá và demo | [Phân tích lỗi Validation](notebooks/04_validation_audit.ipynb) · [Notebook Test lịch sử](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Ma trận nhầm lẫn](reports/final/confusion_test.png) · [Hiệu chỉnh](reports/final/calibration_test.png) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
 | 5 · Tổng kết | [Báo cáo 16 trang](reports/bao_cao_ml01.pdf) · [15 slide](reports/slides_m5.pdf) |
 
 Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-screening/commit/ea52661) được giữ nguyên. Các bản bổ sung có tên mốc trong commit. Notebook thành phần vẫn nằm trong [notebooks](notebooks/).
@@ -46,7 +46,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/app.py
 ```
 
-Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và giải thích. Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu. Nhập giới hạn 200 lượt trên 1.000 người để xem kịch bản ngưỡng 0,26. Mục lập kế hoạch độc lập với thanh trượt và ngưỡng dùng cho cá nhân.
+Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và 3 yếu tố SHAP (permutation, tham chiếu trung vị Train). Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu. Nhập giới hạn 200 lượt trên 1.000 người để xem kịch bản ngưỡng 0,26. Mục lập kế hoạch độc lập với thanh trượt và ngưỡng dùng cho cá nhân.
 
 Bản huấn luyện lại dừng ở vòng 210. PR-AUC, recall và precision trên 50.736 dòng validation khớp [kết quả Mốc 3](reports/results_m3.csv) tại ngưỡng 0,1361175167518457. Các số liệu test vẫn lấy từ lần đánh giá ban đầu.
 
@@ -61,11 +61,20 @@ Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn ch
 ## Tái lập và kiểm thử
 
 - Chạy `python -m unittest discover -s tests -v` để kiểm tra mô hình đi kèm, giao diện, cấu hình tìm kiếm và huấn luyện thử trong thư mục tạm. Nếu có CSV gốc, bộ kiểm thử đối chiếu thêm các chỉ số validation và cả 59 dòng của bảng ngưỡng.
-- Dùng `jupyter lab` rồi chạy notebook gộp 02 và 03 theo thứ tự. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây. Để tái lập đúng kết quả hồi quy, mã giữ bộ giải liblinear của lần chạy gốc và lấy mẫu C trước khi quy đổi sang alpha = 1/C. scikit-learn 1.10.0 có cảnh báo liblinear sẽ bị loại bỏ ở bản sau.
-- Notebook 04 đọc bảng đã lưu, không cần dữ liệu thô. Chỉ khi tái lập độc lập toàn bộ đánh giá với cấu hình cố định, chạy `python -m src.final_eval` trong bản sao riêng trước notebook 04. Lệnh này ghi lại báo cáo, biểu đồ ma trận nhầm lẫn, hiệu chỉnh và mô hình. Không chọn lại ngưỡng theo test.
+- Dùng `jupyter lab` rồi chạy notebook 02_eda_train_only và 03_models_final theo thứ tự. Notebook 02_eda_final cũ giữ làm lịch sử. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây. Để tái lập đúng kết quả hồi quy, mã giữ bộ giải liblinear của lần chạy gốc và lấy mẫu C trước khi quy đổi sang alpha = 1/C. scikit-learn 1.10.0 có cảnh báo liblinear sẽ bị loại bỏ ở bản sau.
+- Notebook 04_validation_audit đọc bảng validation mới; tái tạo bằng `python -m src.validation_audit`. Notebook 04_final_test đọc kết quả lịch sử, không chạy Test mới. Lệnh `python -m src.final_eval` mặc định model-only; chỉ tái lập Test lịch sử khi giảng viên xác nhận, bằng cờ `--evaluate-test --protocol-note`, lưu riêng trong reports/test_recheck. Không chọn lại theo Test.
 
 ## Phân công và sử dụng AI
 
 - **Huỳnh Như Ý** phụ trách EDA, tiền xử lý, luật tham chiếu, đánh giá phân nhóm và giao diện người dân.
 - **Phạm Thị Anh Thư** phụ trách chia tập, đặc trưng, huấn luyện, tinh chỉnh, phân tích ngưỡng và giao diện cán bộ.
 - AI hỗ trợ viết và rà mã, kiểm thử, khôi phục bảng từ đầu ra notebook, biên soạn báo cáo, slide và video. Các chỉ số thực nghiệm lấy từ hồ sơ của nhóm.
+
+## Bổ sung rà soát sau nộp
+
+- Hash SHA-256 theo giá trị nguyên và thứ tự dòng: `dc49331d01d513539eb4a1a60be271f685f5324aa6f057fe7ebc2f421ac82476`. Kiểm tra cả cache hiện có, ZIP dự phòng và dữ liệu tự tải. Nếu file sai, `python data/download_data.py --force` sẽ chỉ thay sau khi xác minh thành công. Cache CV được khóa theo dữ liệu Train, tham số và phiên bản thư viện.
+- Đối chiếu bản binary với bản 3 lớp cùng thứ tự: 4.631 dòng tiền tiểu đường nằm ở nhãn binary 0; 35.346 dòng tiểu đường nằm ở nhãn 1; cần giảng viên xác nhận sự khác biệt với mô tả đề cương. Không đổi nhãn hay train để phù hợp cách diễn đạt.
+- EDA cũ mô tả toàn dữ liệu (có cả Test) và Test đã được mở trong bản nộp. Bản EDA mới chỉ dùng Train để giảm rò rỉ trong quy trình tương lai, không xóa việc Test lịch sử đã lộ. Không khẳng định Test cũ độc lập hoàn toàn.
+- Phân tích lỗi mới: [bảng validation](reports/validation/metrics_validation.csv), [Recall theo giới](reports/validation/recall_theo_Sex.csv), [theo tuổi](reports/validation/recall_theo_Age.csv), [20 FN](reports/validation/20_ca_am_tinh_gia.csv), [FN/TP](reports/validation/so_sanh_am_tinh_gia.csv), [ngân sách chính xác](reports/validation/budget_200_exact.csv). Tất cả dùng mô hình khóa và ngưỡng 0,1361175167518457. Không dùng Test trong lần sửa.
+- KTC 95% Wilson của Recall và Precision trên Test lịch sử được tính từ số đếm đã lưu: [bảng CI](reports/test_ci_from_saved_counts.csv). AP bootstrap Test không thể khôi phục từ bảng làm tròn; cần dự đoán gốc/quy trình được GV duyệt. Không bịa CI AP.
+- PDF, slide, video trước đó được giữ làm hồ sơ lịch sử. Dùng [phụ lục đính chính](reports/bo_sung_ra_soat.md) khi trình bày. Các số test cũ không thay đổi; không dùng Test để quyết định cải thiện.

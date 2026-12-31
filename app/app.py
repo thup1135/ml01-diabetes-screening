@@ -51,7 +51,7 @@ def screening_page():
         age = st.number_input("Tuổi", 18, 110, 45)
         height = st.number_input("Chiều cao (cm)", 100, 220, 160)
         weight = st.number_input("Cân nặng (kg)", 30.0, 250.0, 60.0)
-        gen = st.select_slider("Sức khỏe chung", ["Rất tốt", "Tốt", "Khá", "Trung bình", "Kém"], "Khá")
+        gen = st.select_slider("Sức khỏe chung", ["Tuyệt vời", "Rất tốt", "Tốt", "Tạm được", "Kém"], "Tốt")
         ment = st.slider("Số ngày tinh thần không tốt (30 ngày qua)", 0, 30, 0)
         phys = st.slider("Số ngày thể chất không tốt (30 ngày qua)", 0, 30, 0)
         yes = {k: st.checkbox(v) for k, v in LABELS.items()}
@@ -73,7 +73,7 @@ def screening_page():
     b = load()
     row = {k: int(v) for k, v in yes.items()}
     row.update(BMI=round(bmi), Sex=int(sex == "Nam"), Age=min(13, max(1, (int(age) - 20) // 5 + 1)),
-               GenHlth=["Rất tốt", "Tốt", "Khá", "Trung bình", "Kém"].index(gen) + 1,
+               GenHlth=["Tuyệt vời", "Rất tốt", "Tốt", "Tạm được", "Kém"].index(gen) + 1,
                MentHlth=ment, PhysHlth=phys, Education=EDUCATION.index(edu) + 1,
                Income=INCOME.index(inc) + 1)
     X = pd.DataFrame([row])[b["columns"]]
@@ -81,25 +81,35 @@ def screening_page():
     level = "THẤP" if p < b["threshold"] else "CAO" if p >= HIGH else "TRUNG BÌNH"
 
     st.metric("Xác suất ước tính", f"{p:.1%}")
+    st.caption("Xác suất mang nhãn dương trong khảo sát, không phải nguy cơ phát bệnh mới.")
     st.write(f"BMI: **{bmi:.1f}** · Nhóm nguy cơ: **{level}**")
     if p >= b["threshold"]:
         st.warning("Nên được mời xét nghiệm đường huyết.")
     else:
         st.info("Dưới ngưỡng sàng lọc. Kết quả này không loại trừ bệnh, nhất là ở người dưới 40 tuổi.")
 
-    # Yếu tố đóng góp: thay từng câu trả lời bằng giá trị trung vị của Train
-    effect = {}
-    for c in b["columns"]:
-        other = X.copy()
-        other[c] = b["reference"][c]
-        effect[c] = p - b["model"].predict_proba(other)[0, 1]
-    top = sorted((c for c in effect if effect[c] > 0.001), key=effect.get, reverse=True)[:3]
-    st.subheader("Yếu tố làm tăng ước tính nhiều nhất")
-    for c in top:
-        st.write(f"- {NAMES[c]}: +{100 * effect[c]:.1f} điểm phần trăm")
-    if not top:
-        st.write("Không có yếu tố nào nổi bật so với người tham chiếu.")
-    st.caption("Khi thay riêng từng câu trả lời bằng trung vị tập huấn luyện; thể hiện cách mô hình tính, không phải nguyên nhân bệnh.")
+    # SHAP permutation: tính đóng góp của từng biến khi thay lần lượt các biến.
+    # Dùng đúng điểm trung vị Train đã lưu làm mốc so sánh, không dùng dữ liệu Test.
+    st.subheader("3 yếu tố đóng góp lớn nhất (SHAP)")
+    try:
+        import shap
+        import numpy as np
+        from threadpoolctl import threadpool_limits
+        background = pd.DataFrame([b["reference"]])[b["columns"]]
+        def predict(a):
+            return b["model"].predict_proba(pd.DataFrame(a, columns=b["columns"]))[:, 1]
+        with st.spinner("Đang tính SHAP…"), threadpool_limits(limits=2):
+            explainer = shap.Explainer(predict, background, algorithm="permutation", seed=42)
+            sv = explainer(X, max_evals=2 * len(b["columns"]) * 5 + 1, silent=True)
+        vals = np.asarray(sv.values)[0]
+        for i in np.argsort(-np.abs(vals))[:3]:
+            direction = "tăng" if vals[i] >= 0 else "giảm"
+            st.write(f"- **{NAMES[b['columns'][i]]}**: {direction} {100 * abs(vals[i]):.2f} điểm phần trăm")
+        st.caption("SHAP xấp xỉ trên thang xác suất, so với một hồ sơ tham chiếu tổng hợp từ trung vị Train; "
+                   "không phải quan hệ nhân quả và không phải lời khuyên y khoa.")
+    except Exception as exc:
+        st.error("Chưa tính được SHAP. Cài đúng requirements.txt; điểm dự đoán phía trên không thay đổi.")
+        st.caption(str(exc))
 
 
 def staff_page():
@@ -116,7 +126,10 @@ def staff_page():
     a.metric("Cần xét nghiệm / 1.000", f"{r.xet_nghiem:.0f}")
     b.metric("Ca tìm được", f"{r.tim_duoc:.0f}")
     c.metric("Ca bỏ sót", f"{r.bo_sot:.0f}")
-    st.write(f"Trung bình xét nghiệm {r.xet_nghiem / r.tim_duoc:.1f} người để tìm 1 ca.")
+    if r.tim_duoc > 0:
+        st.write(f"Trung bình xét nghiệm {r.xet_nghiem / r.tim_duoc:.1f} người để tìm 1 ca.")
+    else:
+        st.write("Không phát hiện ca nào ở ngưỡng này.")
     st.line_chart(t.set_index("nguong").rename(columns={
         "xet_nghiem": "Xét nghiệm", "tim_duoc": "Phát hiện", "bo_sot": "Bỏ sót"}))
 
@@ -130,6 +143,11 @@ def staff_page():
     st.write(f"Ngưỡng thấp nhất trong bảng đáp ứng dự toán là **{choice.nguong:.2f}**. "
              f"Ước tính cần **{choice.xet_nghiem:.1f}** lượt, phát hiện "
              f"**{choice.tim_duoc:.1f}** ca và bỏ sót **{choice.bo_sot:.1f}** ca.")
+    exact_path = ROOT / "reports" / "validation" / "budget_200_exact.csv"
+    if budget == 200 and exact_path.exists():
+        exact = pd.read_csv(exact_path).iloc[0]
+        st.write(f"Xét mọi ngưỡng phân biệt: **{exact.threshold:.7f}**, "
+                 f"{exact.tested:.2f} lượt, Recall {exact.recall:.2%}, bỏ sót {exact.missed:.2f} ca/1.000.")
     st.caption("Ước tính từ validation, không bảo đảm số lượt thực tế. "
                "Kịch bản này không thay đổi ngưỡng của bảng hỏi.")
 

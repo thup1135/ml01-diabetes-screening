@@ -1,5 +1,5 @@
 ﻿stt,ten_cot,y_nghia,kieu,mien_gia_tri
-0,Diabetes_binary,Nhãn: tiền tiểu đường/tiểu đường,nhị phân,0 = không; 1 = có
+0,Diabetes_binary,Nhãn nhị phân Diabetes_binary theo file UCI (xem lưu ý ánh xạ nhãn trong README),nhị phân,0 = không; 1 = có
 1,HighBP,Từng được báo huyết áp cao,nhị phân,0/1
 2,HighChol,Từng được báo cholesterol cao,nhị phân,0/1
 3,CholCheck,Có kiểm tra cholesterol trong 5 năm qua,nhị phân,0/1

@@ -23,18 +23,9 @@ SPLIT_PATH = ROOT / "data" / "split_indices_seed42.npz"
 
 def load_data(path: Path | str = RAW_PATH, download: bool = True) -> pd.DataFrame:
     """Đọc dữ liệu thô (tự tải từ UCI nếu chưa có) và bỏ cột ID."""
-    path = Path(path)
-    if not path.exists():
-        if not download:
-            raise FileNotFoundError(f"Chưa có {path}. Chạy `python data/download_data.py` trước.")
-        import requests
+    from data.download_data import load_validated
+    return load_validated(path, download=download)
 
-        path.parent.mkdir(parents=True, exist_ok=True)
-        r = requests.get(URL, timeout=120)
-        r.raise_for_status()
-        path.write_bytes(r.content)
-    df = pd.read_csv(path)
-    return df.drop(columns=["ID"], errors="ignore").reset_index(drop=True)
 
 
 @dataclass
@@ -103,7 +94,7 @@ def check_saved_indices(df: pd.DataFrame, path: Path | str = SPLIT_PATH, seed: i
     """Kiểm tra file chỉ số đã lưu khớp với kết quả chia lại từ dữ liệu hiện có."""
     saved = load_split_indices(path)
     fresh = get_splits(df, seed).indices
-    return saved["n_rows"] == len(df) and all(np.array_equal(saved[k], fresh[k]) for k in ("train", "val", "test"))
+    return saved["seed"] == seed and saved["n_rows"] == len(df) and all(np.array_equal(saved[k], fresh[k]) for k in ("train", "val", "test"))
 
 
 if __name__ == "__main__":

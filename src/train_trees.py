@@ -10,6 +10,8 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
+import sklearn
 from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.metrics import average_precision_score
@@ -48,8 +50,15 @@ SPACES = {
 def tune(name, X, y):
     """Trả về (mô hình đã fit trên toàn Train, thông tin tìm kiếm)."""
     model, space, n_iter = SPACES[name]
-    CACHE.mkdir(parents=True, exist_ok=True)
-    log = CACHE / f"cv_{name}.json"
+    # Khóa bộ đệm bằng đúng giá trị/thứ tự Train, thư viện, mô hình và cấu hình CV.
+    key = hashlib.sha256()
+    key.update(pd.util.hash_pandas_object(X, index=True).to_numpy().tobytes())
+    key.update(pd.util.hash_pandas_object(y, index=True).to_numpy().tobytes())
+    key.update(repr((list(X.columns), list(X.dtypes), sklearn.__version__, pd.__version__,
+                     model.get_params(), space, n_iter, N_FOLDS, SEED)).encode())
+    cache = CACHE / key.hexdigest()
+    cache.mkdir(parents=True, exist_ok=True)
+    log = cache / f"cv_{name}.json"
     done = json.loads(log.read_text()) if log.exists() else {}
     folds = list(StratifiedKFold(N_FOLDS, shuffle=True, random_state=SEED).split(X, y))
     results = []
@@ -69,7 +78,7 @@ def tune(name, X, y):
     mean, std, params, _ = max(results, key=lambda r: r[0])
 
     tag = hashlib.md5(json.dumps(params, sort_keys=True).encode()).hexdigest()[:8]
-    path = CACHE / f"best_{name}_{tag}.joblib"
+    path = cache / f"best_{name}_{tag}.joblib"
     if path.exists():
         best, refit = joblib.load(path)
     else:

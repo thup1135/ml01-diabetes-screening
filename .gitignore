@@ -11,3 +11,7 @@ models/*.joblib
 !reports/*.csv
 !reports/final/*.csv
 !models/final_model.joblib
+
+!reports/validation/*.csv
+reports/final/test_audit_marker.txt
+reports/test_recheck/

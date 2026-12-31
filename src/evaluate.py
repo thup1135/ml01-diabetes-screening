@@ -14,7 +14,8 @@ RESULTS = ROOT / "reports" / "results_m3.csv"
 
 def load_splits():
     """Trả về X_train, X_val, y_train, y_val. Test không trả ra để tránh dùng nhầm."""
-    df = pd.read_csv(ROOT / "data" / "raw" / "diabetes_raw.csv").drop(columns=["ID"], errors="ignore")
+    from .data_split import load_data
+    df = load_data()
     X, y = df.drop(columns=[TARGET]), df[TARGET]
     X_train, X_temp, y_train, y_temp = train_test_split(
         X, y, test_size=0.40, stratify=y, random_state=SEED)
