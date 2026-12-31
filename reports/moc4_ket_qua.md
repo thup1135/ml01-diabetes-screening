@@ -1,6 +1,6 @@
 # Mốc 4: mô hình cuối, kết quả Test, phân tích lỗi
 
-Số liệu lấy từ output đã lưu trong `notebooks/04_final_test.ipynb`.
+Số liệu dưới đây lấy từ output lịch sử của `notebooks/04_final_test.ipynb`. Phân tích nhóm và 20 FN cũ dùng Test, không đáp ứng yêu cầu Validation; bản bổ sung đúng tập nằm ở [phụ lục](bo_sung_ra_soat.md) và [notebook Validation](../notebooks/04_validation_audit.ipynb). Không được dùng lỗi Test để điều chỉnh ngưỡng. [KTC Wilson từ số đếm cũ](test_ci_from_saved_counts.csv), không đánh giá lại Test.
 
 ## Mô hình cuối
 HistGradientBoosting (learning_rate 0,05; 15 lá; tối đa 600 vòng; min_samples_leaf 300; L2 1,0), 21 đặc trưng gốc. Lý do: PR-AUC Validation cao nhất trong bảng results_m3.csv (0,4346; Logistic Regression 0,4242), Brier validation 0,0967. Đánh đổi: khó giải thích hơn Logistic Regression.
