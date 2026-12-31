@@ -1,0 +1,126 @@
+"""Demo sàng lọc nguy cơ tiểu đường.  Chạy:  streamlit run app/app.py"""
+from pathlib import Path
+
+import joblib
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "models" / "final_model.joblib"
+TABLE = ROOT / "reports" / "final" / "bang_nguong.csv"
+HIGH = 0.30  # mốc "nguy cơ cao": quy ước của nhóm, không phải chuẩn y khoa
+
+st.set_page_config(page_title="Sàng lọc nguy cơ tiểu đường")
+
+LABELS = {
+    "HighBP": "Được bác sĩ cho biết bị huyết áp cao",
+    "HighChol": "Được bác sĩ cho biết có cholesterol cao",
+    "CholCheck": "Đã kiểm tra cholesterol trong 5 năm qua",
+    "Smoker": "Đã hút ít nhất 100 điếu thuốc trong đời",
+    "Stroke": "Từng bị đột quỵ",
+    "HeartDiseaseorAttack": "Từng bị bệnh mạch vành hoặc nhồi máu cơ tim",
+    "PhysActivity": "Có vận động thể chất trong 30 ngày qua (ngoài công việc)",
+    "Fruits": "Ăn trái cây ít nhất 1 lần mỗi ngày",
+    "Veggies": "Ăn rau ít nhất 1 lần mỗi ngày",
+    "HvyAlcoholConsump": "Uống nhiều rượu bia (nam trên 14, nữ trên 7 đơn vị/tuần)",
+    "AnyHealthcare": "Có bảo hiểm hoặc chương trình chăm sóc y tế",
+    "NoDocbcCost": "Trong 12 tháng qua từng không đi khám vì chi phí",
+    "DiffWalk": "Đi bộ hoặc leo cầu thang rất khó khăn",
+}
+NAMES = {**LABELS, "BMI": "BMI", "GenHlth": "Sức khỏe tự đánh giá", "Age": "Tuổi",
+         "MentHlth": "Số ngày tinh thần không tốt", "PhysHlth": "Số ngày thể chất không tốt",
+         "Sex": "Giới tính", "Education": "Học vấn", "Income": "Thu nhập"}
+EDUCATION = ["Chưa đi học/mẫu giáo", "Lớp 1–8", "Lớp 9–11", "Tốt nghiệp THPT",
+             "Cao đẳng/đại học 1–3 năm", "Đại học 4 năm trở lên"]
+INCOME = ["Dưới 10.000", "10.000–15.000", "15.000–20.000", "20.000–25.000",
+          "25.000–35.000", "35.000–50.000", "50.000–75.000", "Từ 75.000"]
+
+
+@st.cache_resource
+def load():
+    return joblib.load(MODEL)
+
+
+def screening_page():
+    st.header("Bảng hỏi sàng lọc")
+    if not MODEL.exists():
+        st.info("Chưa có HistGB. Chỉ minh họa luật BMI ≥ 25 và tuổi ≥ 45. "
+                "Để tạo mô hình, chạy `python -m src.final_eval --model-only`.")
+    with st.form("q"):
+        sex = st.radio("Giới tính", ["Nữ", "Nam"], horizontal=True)
+        age = st.number_input("Tuổi", 18, 110, 45)
+        height = st.number_input("Chiều cao (cm)", 100, 220, 160)
+        weight = st.number_input("Cân nặng (kg)", 30.0, 250.0, 60.0)
+        gen = st.select_slider("Sức khỏe chung", ["Rất tốt", "Tốt", "Khá", "Trung bình", "Kém"], "Khá")
+        ment = st.slider("Số ngày tinh thần không tốt (30 ngày qua)", 0, 30, 0)
+        phys = st.slider("Số ngày thể chất không tốt (30 ngày qua)", 0, 30, 0)
+        yes = {k: st.checkbox(v) for k, v in LABELS.items()}
+        edu = st.selectbox("Học vấn", EDUCATION, 3)
+        inc = st.selectbox("Thu nhập hộ gia đình (USD/năm, theo khảo sát Hoa Kỳ)", INCOME, 4)
+        if not st.form_submit_button("Đánh giá"):
+            return
+
+    bmi = weight / (height / 100) ** 2
+    if not 12 <= round(bmi) <= 98:
+        st.error("BMI ngoài khoảng dữ liệu huấn luyện (12–98). Hãy kiểm tra chiều cao và cân nặng.")
+        return
+    if not MODEL.exists():
+        matched = round(bmi) >= 25 and age >= 45
+        st.metric("BMI", f"{bmi:.1f}")
+        st.write("Thỏa luật tham chiếu." if matched else "Không thỏa luật tham chiếu.")
+        st.caption("Luật dùng BMI làm tròn. Kết quả không ước lượng xác suất và không loại trừ bệnh.")
+        return
+    b = load()
+    row = {k: int(v) for k, v in yes.items()}
+    row.update(BMI=round(bmi), Sex=int(sex == "Nam"), Age=min(13, max(1, (int(age) - 20) // 5 + 1)),
+               GenHlth=["Rất tốt", "Tốt", "Khá", "Trung bình", "Kém"].index(gen) + 1,
+               MentHlth=ment, PhysHlth=phys, Education=EDUCATION.index(edu) + 1,
+               Income=INCOME.index(inc) + 1)
+    X = pd.DataFrame([row])[b["columns"]]
+    p = b["model"].predict_proba(X)[0, 1]
+    level = "THẤP" if p < b["threshold"] else "CAO" if p >= HIGH else "TRUNG BÌNH"
+
+    st.metric("Xác suất ước tính", f"{p:.1%}")
+    st.write(f"BMI: **{bmi:.1f}** · Nhóm nguy cơ: **{level}**")
+    if p >= b["threshold"]:
+        st.warning("Nên được mời xét nghiệm đường huyết.")
+    else:
+        st.info("Dưới ngưỡng sàng lọc. Kết quả này không loại trừ bệnh, nhất là ở người dưới 40 tuổi.")
+
+    # Yếu tố đóng góp: thay từng câu trả lời bằng giá trị trung vị của Train
+    effect = {}
+    for c in b["columns"]:
+        other = X.copy()
+        other[c] = b["reference"][c]
+        effect[c] = p - b["model"].predict_proba(other)[0, 1]
+    top = sorted((c for c in effect if effect[c] > 0.001), key=effect.get, reverse=True)[:3]
+    st.subheader("Yếu tố làm tăng ước tính nhiều nhất")
+    for c in top:
+        st.write(f"- {NAMES[c]}: +{100 * effect[c]:.1f} điểm phần trăm")
+    if not top:
+        st.write("Không có yếu tố nào nổi bật so với người tham chiếu.")
+    st.caption("Khi thay riêng từng câu trả lời bằng trung vị tập huấn luyện; thể hiện cách mô hình tính, không phải nguyên nhân bệnh.")
+
+
+def staff_page():
+    st.header("Chọn ngưỡng (cán bộ y tế)")
+    if not TABLE.exists():
+        st.error("Chưa có bảng ngưỡng. Chạy `python -m src.final_eval` trước.")
+        return
+    t = pd.read_csv(TABLE)
+    st.caption("Dữ liệu Validation BRFSS 2015. Bước 0,01 chỉ dùng mô phỏng năng lực. "
+               "Ngưỡng chốt trong bài là 0,1361.")
+    thr = st.slider("Ngưỡng xác suất", 0.02, 0.60, 0.14, 0.01)
+    r = t.iloc[(t.nguong - thr).abs().idxmin()]
+    a, b, c = st.columns(3)
+    a.metric("Cần xét nghiệm / 1.000", f"{r.xet_nghiem:.0f}")
+    b.metric("Ca tìm được", f"{r.tim_duoc:.0f}")
+    c.metric("Ca bỏ sót", f"{r.bo_sot:.0f}")
+    st.write(f"Trung bình xét nghiệm {r.xet_nghiem / r.tim_duoc:.1f} người để tìm 1 ca.")
+    st.line_chart(t.set_index("nguong"))
+
+
+page = st.sidebar.radio("Trang", ["Người dân", "Cán bộ y tế"])
+st.title("Sàng lọc nguy cơ tiểu đường")
+st.warning("Công cụ học tập, không thay thế chẩn đoán y khoa. Dữ liệu Hoa Kỳ 2015, chưa kiểm định trên người Việt Nam.")
+screening_page() if page == "Người dân" else staff_page()

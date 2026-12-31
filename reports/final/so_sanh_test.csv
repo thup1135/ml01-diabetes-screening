@@ -1,0 +1,5 @@
+mo_hinh,PR_AUC,ROC_AUC,Brier,Recall,Precision
+HistGB (chọn),0.4279,0.8275,0.097,0.7918,0.3038
+Logistic Regression,0.4193,0.8235,0.098,0.798,0.2984
+Luật BMI>=25 & tuổi>=45,0.1894,0.6453,0.4823,0.8222,0.2002
+Dummy,0.1393,0.5,0.1199,1.0,0.1393

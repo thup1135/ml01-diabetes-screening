@@ -9,3 +9,5 @@ __pycache__/
 models/*.joblib
 .DS_Store
 !reports/*.csv
+!reports/final/*.csv
+!models/final_model.joblib
