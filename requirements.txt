@@ -1,12 +1,12 @@
 # ML01 - Sàng lọc nguy cơ tiểu đường (CDC BRFSS 2015)
-# Python 3.10 trở lên (đã chạy được trên Python 3.13 và 3.14).
+# Python 3.12 dùng để huấn luyện và kiểm tra mô hình đi kèm.
 # Cài đặt: pip install -r requirements.txt
 
 # ===== Dữ liệu và mô hình (EDA, tiền xử lý, chia dữ liệu, chỉ số đánh giá) =====
 numpy>=2.1          # np.quantile, np.clip trong QuantileClipper
 pandas>=2.2.3       # đọc CSV, groupby, duplicated
 matplotlib>=3.9     # biểu đồ EDA (savefig vào reports/figures)
-scikit-learn>=1.5.2 # train_test_split, Pipeline, ColumnTransformer, StandardScaler, metrics
+scikit-learn==1.10.0 # train_test_split, Pipeline, ColumnTransformer, StandardScaler, metrics
 requests>=2.31      # tải dữ liệu từ UCI (download_data.py và notebook 01)
 
 # ===== Chạy notebook =====

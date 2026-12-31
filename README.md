@@ -20,7 +20,7 @@ HistGradientBoosting đạt PR-AUC 0,4346 trên validation. Nhóm chọn ngưỡ
 
 ## Cài đặt và demo
 
-Chạy từ thư mục gốc với Python 3.12. Xem [phiên bản thư viện tối thiểu](requirements.txt).
+Chạy từ thư mục gốc với Python 3.12. Xem [các phiên bản thư viện](requirements.txt).
 
 ```sh
 python -m venv .venv
@@ -29,9 +29,11 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/app.py
 ```
 
-Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trang cán bộ đọc trực tiếp bảng validation. Khi thiếu `models/final_model.joblib`, trang người dân chỉ chạy luật BMI và tuổi như video minh họa. **Chưa đính kèm trọng số HistGB thật.** Chạy các bước sau trước khi dùng chức năng xác suất.
+Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và giải thích. Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu.
 
-## Tải dữ liệu và tạo mô hình
+Bản huấn luyện lại dừng ở vòng 210. PR-AUC, recall và precision trên 50.736 dòng validation khớp [kết quả Mốc 3](reports/results_m3.csv) tại ngưỡng 0,1361175167518457. Các số liệu test vẫn lấy từ lần đánh giá ban đầu.
+
+## Tùy chọn • Tải dữ liệu và huấn luyện lại
 
 Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn chiếu điều kiện sử dụng của nguồn liên kết. [Bản Kaggle dự phòng](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset) ghi CC0. Chọn bộ 253.680 dòng, 21 biến, 13,93% dương tính. Không dùng bản cân bằng.
 
