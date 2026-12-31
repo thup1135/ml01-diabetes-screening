@@ -29,7 +29,11 @@ HistGradientBoosting đạt PR-AUC 0,4346 trên validation. Nhóm chọn ngưỡ
 | Random Forest | 8 | 0,429326 | 0,008618 | 0,430104 |
 | HistGradientBoosting | 20 | 0,434070 | 0,007764 | 0,434617 |
 
-Cả bốn cấu hình thắng và các chỉ số validation khớp [bảng Mốc 3 trước khi rà soát](https://github.com/thup1135/ml01-diabetes-screening/blob/c03089f/reports/results_m3.csv). Notebook riêng và notebook gộp đã thống nhất LR dùng L1, C ≈ 2,46583, không cân bằng trọng số. Trong lần chạy lại, cấu hình L2 cân bằng với C ≈ 62,20026 đứng thứ 8, C ≈ 0,46894 đứng thứ 9. Cả hai cùng hiển thị 0,42370 khi làm tròn. Bản cũ chỉ lưu một phần bảng CV nên không thể so sánh từng fold cũ. Các cột thời gian trong CSV validation giữ giá trị lần chạy gốc. Không dùng Test trong lần đối chiếu này.
+Cả bốn cấu hình thắng và các chỉ số validation khớp [bảng Mốc 3 trước khi rà soát](https://github.com/thup1135/ml01-diabetes-screening/blob/c03089f/reports/results_m3.csv). Xem bảng đối chiếu ở [slide giữa kỳ số 3](reports/slides_m3.pptx), [trang 9 báo cáo](reports/bao_cao_ml01.pdf#page=9) và [slide cuối kỳ số 9](reports/slides_m5.pdf#page=9).
+
+**Hồi quy logistic** đạt AP CV cao nhất trong 20 cấu hình hồi quy với L1, C ≈ 2,46583 và trọng số lớp mặc định. AP validation của cấu hình này là 0,424233, chỉ cao hơn 0,000009 so với L2 mặc định (0,424224). Nhóm giữ L2 với C = 1 làm đối chứng trên Test. HistGB vẫn là mô hình chính.
+
+ Trong lần chạy lại, cấu hình L2 cân bằng với C ≈ 62,20026 đứng thứ 8, C ≈ 0,46894 đứng thứ 9. Cả hai cùng hiển thị 0,42370 khi làm tròn. Bản cũ chỉ lưu một phần bảng CV nên không thể so sánh từng fold cũ. Các cột thời gian trong CSV validation giữ giá trị lần chạy gốc. Không dùng Test trong lần đối chiếu này.
 
 ## Cài đặt và demo
 

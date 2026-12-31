@@ -3,11 +3,13 @@
 Số liệu lấy từ output đã lưu trong `notebooks/04_final_test.ipynb`.
 
 ## Mô hình cuối
-HistGradientBoosting (learning_rate 0,05; 15 lá; tối đa 600 vòng; min_samples_leaf 300; L2 1,0), 21 đặc trưng gốc. Lý do: PR-AUC Validation cao nhất trong bảng results_m3.csv (0,4346; Logistic Regression 0,4242), xác suất tốt (Brier 0,097). Đánh đổi: khó giải thích hơn Logistic Regression.
+HistGradientBoosting (learning_rate 0,05; 15 lá; tối đa 600 vòng; min_samples_leaf 300; L2 1,0), 21 đặc trưng gốc. Lý do: PR-AUC Validation cao nhất trong bảng results_m3.csv (0,4346; Logistic Regression 0,4242), Brier validation 0,0967. Đánh đổi: khó giải thích hơn Logistic Regression.
 
 Ngưỡng 0,136, chọn trên Validation để Recall ≥ 0,80.
 
 ## Kết quả Test (n = 50.736)
+
+[Bảng 5-fold](cv_5fold_m3.csv) ghi AP CV trung bình của HistGB là 0,434070 và độ lệch chuẩn 0,007764. Hồi quy L1 thắng tìm kiếm trong nhóm hồi quy với C ≈ 2,46583. Vì AP validation của L1 (0,424233) gần bằng L2 (0,424224), nhóm dùng L2 mặc định với C = 1 làm đối chứng trong bảng Test dưới đây.
 | Mô hình | PR-AUC | ROC-AUC | Brier | Recall | Precision |
 |---|---|---|---|---|---|
 | **HistGB (chọn)** | 0,4279 | 0,8275 | 0,0970 | 0,7918 | 0,3038 |
