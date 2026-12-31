@@ -93,17 +93,30 @@ def main(model_only=False):
              for t in np.round(np.arange(0.02, 0.601, 0.01), 2)]
     pd.DataFrame(table).to_csv(OUT / "bang_nguong.csv", index=False)
 
-    fig, axes = plt.subplots(1, 2, figsize=(9, 4))
-    for ax, t in zip(axes, [0.5, thr]):
-        ConfusionMatrixDisplay.from_predictions(s.y_test, p >= t, ax=ax, colorbar=False, values_format="d")
-        ax.set_title(f"Test, ngưỡng {t:.3f}")
-    fig.tight_layout()
+    plot_test(s.y_test, p, thr)
+
+
+def plot_test(y, p, threshold):
+    """Vẽ hai biểu đồ với ngưỡng đã khóa trên validation."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    for ax, t in zip(axes, [0.5, threshold]):
+        ConfusionMatrixDisplay.from_predictions(
+            y, p >= t, ax=ax, colorbar=False, values_format="d",
+            display_labels=["Âm", "Dương"], cmap="Blues")
+        ax.set(title=f"Ngưỡng {t:.4f}", xlabel="Dự đoán", ylabel="Nhãn thực tế")
     fig.savefig(OUT / "confusion_test.png", dpi=150)
-    disp = CalibrationDisplay.from_predictions(s.y_test, p, n_bins=10, strategy="quantile", name="HistGB")
-    disp.figure_.savefig(OUT / "calibration_test.png", dpi=150)
-    plt.close("all")
+    plt.close(fig)
 
-
+    fig, ax = plt.subplots(figsize=(6, 4), layout="constrained")
+    CalibrationDisplay.from_predictions(
+        y, p, n_bins=10, strategy="quantile", name="HistGB", ax=ax, ref_line=False)
+    ax.plot([0, 1], [0, 1], "--", color="gray", label="Hiệu chỉnh hoàn hảo")
+    ax.set(title=f"HistGB trên Test • Brier = {brier_score_loss(y, p):.4f}",
+           xlabel="Xác suất dự báo trung bình", ylabel="Tỷ lệ dương quan sát",
+           xlim=(0, 0.7), ylim=(0, 0.7))
+    ax.legend()
+    fig.savefig(OUT / "calibration_test.png", dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":

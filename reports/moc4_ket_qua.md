@@ -49,3 +49,19 @@ Trong [20 ca đã lưu](final/20_ca_am_tinh_gia.csv), 12 người không khai t�
 Trên validation, nếu chỉ có 360 lượt cho 1.000 người, ngưỡng 0,14 dự kiến cần 355 lượt và bỏ sót 29 ca. Hạ xuống 0,13 cần 374 lượt và bỏ sót 27 ca. Đây là hai kịch bản lập kế hoạch, ngưỡng đánh giá chính vẫn là 0,1361175. Số liệu đã làm tròn nên cần dự phòng dao động thực tế.
 
 Năm bảng CSV về test được khôi phục theo độ chính xác hiển thị của notebook 04. Bảng ngưỡng lấy từ gói Mốc 4. Khi tái lập, chương trình xuất thêm khoảng tin cậy và ngưỡng chính xác. Brier của luật chỉ mô tả sai số điểm 0/1, không thể hiện xác suất đã hiệu chỉnh.
+
+### Tình huống vấn đáp với 200 lượt trên 1.000 người
+
+Trên lưới validation cách nhau 0,01, lọc các dòng có `xet_nghiem <= 200` trước khi làm tròn rồi lấy ngưỡng nhỏ nhất. Ngưỡng 0,25 cần 203,45 lượt nên vượt giới hạn. **Ngưỡng 0,26** cần 192,98 lượt, phát hiện 77,66 và bỏ sót 61,67 ca trên 1.000 người. Recall dự kiến khoảng 55,7%. Nếu bắt buộc duy trì recall 80%, ngân sách này chưa đủ. Ở ngưỡng gốc 0,1361175, ước tính cần 363 lượt và bỏ sót 28 ca. Khi áp dụng thực tế phải kiểm tra lại phân bố nguy cơ và số lượt mời tại địa phương.
+
+## Đối chiếu mô hình đã khóa
+
+Hai hình dưới đây được tái lập từ mô hình đã lưu và chỉ số chia tập Mốc 2, giữ nguyên cấu hình và ngưỡng đã chọn trên validation.
+
+![Ma trận nhầm lẫn ở hai ngưỡng](final/confusion_test.png)
+
+Hạ ngưỡng từ 0,5 xuống 0,1361 giúp phát hiện thêm 4.487 ca trong 50.736 người. Số dương tính giả tăng thêm 11.978. Dùng ngưỡng đã chọn để so sánh với luật tay và các mô hình khác trên cùng tập test.
+
+![Đường hiệu chỉnh xác suất](final/calibration_test.png)
+
+Mười nhóm phân vị nằm gần đường chéo, với Brier 0,0970. Cần kiểm tra thêm theo tuổi vì mức hiệu chỉnh chung có thể che khuất khác biệt giữa các nhóm.

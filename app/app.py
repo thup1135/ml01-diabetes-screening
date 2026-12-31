@@ -117,7 +117,21 @@ def staff_page():
     b.metric("Ca tìm được", f"{r.tim_duoc:.0f}")
     c.metric("Ca bỏ sót", f"{r.bo_sot:.0f}")
     st.write(f"Trung bình xét nghiệm {r.xet_nghiem / r.tim_duoc:.1f} người để tìm 1 ca.")
-    st.line_chart(t.set_index("nguong"))
+    st.line_chart(t.set_index("nguong").rename(columns={
+        "xet_nghiem": "Xét nghiệm", "tim_duoc": "Phát hiện", "bo_sot": "Bỏ sót"}))
+
+    st.subheader("Lập kế hoạch theo năng lực xét nghiệm")
+    budget = st.number_input("Số lượt tối đa trên 1.000 người", 0, 1000, 200)
+    feasible = t[t.xet_nghiem <= budget].sort_values("nguong")
+    if feasible.empty:
+        st.info("Không có ngưỡng nào trong bảng đáp ứng giới hạn này.")
+        return
+    choice = feasible.iloc[0]
+    st.write(f"Ngưỡng thấp nhất trong bảng đáp ứng dự toán là **{choice.nguong:.2f}**. "
+             f"Ước tính cần **{choice.xet_nghiem:.1f}** lượt, phát hiện "
+             f"**{choice.tim_duoc:.1f}** ca và bỏ sót **{choice.bo_sot:.1f}** ca.")
+    st.caption("Ước tính từ validation, không bảo đảm số lượt thực tế. "
+               "Kịch bản này không thay đổi ngưỡng của bảng hỏi.")
 
 
 page = st.sidebar.radio("Trang", ["Người dân", "Cán bộ y tế"])

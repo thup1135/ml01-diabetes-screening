@@ -36,6 +36,24 @@ class DemoTest(unittest.TestCase):
         app.slider[0].set_value(0.13).run()
         self.assertEqual([x.value for x in app.metric], ["374", "113", "27"])
 
+        self.assertTrue(any("**0.26**" in m.value for m in app.markdown))
+        app.number_input[0].set_value(0).run()
+        self.assertIn("Không có ngưỡng", app.info[0].value)
+
+    def test_packaged_model(self):
+        app = AppTest.from_file(str(fe.ROOT / "app/app.py"), default_timeout=30).run()
+        app.button[0].click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.metric[0].label, "Xác suất ước tính")
+        self.assertEqual(app.metric[0].value, "1.4%")
+        app.number_input[0].set_value(70)
+        app.number_input[2].set_value(100.0)
+        app.checkbox[0].check()
+        app.checkbox[1].check()
+        app.button[0].click().run()
+        self.assertFalse(app.exception)
+        self.assertGreater(float(app.metric[0].value.rstrip("%")), 13.61)
+
     def test_training_and_inference(self):
         rng = np.random.default_rng(42)
         cols = pd.read_csv(fe.ROOT / "data/data_dictionary.csv").ten_cot
