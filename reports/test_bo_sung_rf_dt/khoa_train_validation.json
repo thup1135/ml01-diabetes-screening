@@ -1,0 +1,85 @@
+{
+  "time_utc": "2027-01-02T06:12:41.114345+00:00",
+  "seed": 42,
+  "data_sha256": "dc49331d01d513539eb4a1a60be271f685f5324aa6f057fe7ebc2f421ac82476",
+  "source_git_blob_sha1": {
+    "results_m3.csv": "22bda662cd2d0f3b43064a4235b2b9548905c348",
+    "split_indices_seed42.npz": "4417a8470a49b88f7a30ea1ef0146e1f4a4ab616",
+    "so_sanh_test.csv": "d840109340e62b445fc1ab0531983fa6946d060d"
+  },
+  "sklearn_version": "1.10.0",
+  "n_train": 152208,
+  "n_val": 50736,
+  "n_test": 50736,
+  "final_model": "HistGradientBoosting",
+  "final_threshold": 0.1361175167518457,
+  "models": [
+    {
+      "model": "RandomForest",
+      "params": {
+        "min_samples_leaf": 50,
+        "max_features": 0.3,
+        "max_depth": 16,
+        "class_weight": "balanced"
+      },
+      "full_params": {
+        "bootstrap": true,
+        "categorical_features": null,
+        "ccp_alpha": 0.0,
+        "class_weight": "balanced",
+        "criterion": "gini",
+        "max_depth": 16,
+        "max_features": 0.3,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 50,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 200,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "threshold": 0.4877536287215582,
+      "validation_AP": 0.43010400606214966,
+      "validation_recall": 0.8002546329042297,
+      "validation_precision": 0.3022709056906225,
+      "fit_validation_seconds": 18.11485746399967
+    },
+    {
+      "model": "DecisionTree",
+      "params": {
+        "min_samples_leaf": 200,
+        "max_depth": 12,
+        "criterion": "gini",
+        "class_weight": "balanced"
+      },
+      "full_params": {
+        "categorical_features": null,
+        "ccp_alpha": 0.0,
+        "class_weight": "balanced",
+        "criterion": "gini",
+        "max_depth": 12,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 200,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      },
+      "threshold": 0.4895284436468575,
+      "validation_AP": 0.41194282804266125,
+      "validation_recall": 0.8020936483236667,
+      "validation_precision": 0.2902482723317123,
+      "fit_validation_seconds": 0.7241862950004361
+    }
+  ],
+  "protocol": "Bổ sung hai mô hình đã lựa chọn từ Train/Validation trên đúng Test đã mở trước đây; không lựa chọn lại, không chỉnh tham số sau khi thấy Test."
+}
