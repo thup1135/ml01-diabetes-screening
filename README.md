@@ -2,6 +2,11 @@
 
 Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dùng 21 đặc trưng tự khai để ước lượng khả năng mang nhãn Diabetes_binary dương trong khảo sát. Công cụ học tập, không thay thế chẩn đoán y khoa. Dữ liệu Hoa Kỳ năm 2015 chưa được kiểm định tại Việt Nam.
 
+## Bản tổng hợp để chạy và bảo vệ
+
+- [Notebook FULL](notebooks/ML01_FULL.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/thup1135/ml01-diabetes-screening/blob/main/notebooks/ML01_FULL.ipynb). Giữ `RUN_TEST_BO_SUNG=False` khi chưa được GV xác nhận; không chạy lại Test gốc để chọn mô hình.
+- [Báo cáo cuối kỳ cập nhật (20 trang)](reports/bao_cao_ml01_cap_nhat.pdf) · [Slide cuối kỳ cập nhật (15 slide)](reports/slides_m5_cap_nhat.pdf) · [Checklist Mốc 5](reports/checklist_moc5.md) · [Kịch bản quay video mới 2 phút 30 giây](reports/kich_ban_demo_moc5.md).
+
 ## Hồ sơ theo mốc
 
 | Mốc | Sản phẩm |
@@ -10,7 +15,7 @@ Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dù
 | 2 · EDA | [EDA Train-only (bổ sung)](notebooks/02_eda_train_only.ipynb) · [EDA cũ (lịch sử)](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
 | 3 · Thực nghiệm | [Notebook mô hình](notebooks/03_models_final.ipynb) · [Validation](reports/results_m3.csv) · [Ảnh hưởng của đặc trưng](reports/ablation_m3.csv) · [Bảng hỏi 10 biến](reports/bang_hoi_10.md) · [Slide giữa kỳ](reports/slides_m3.pptx) |
 | 4 · Đánh giá và demo | [Phân tích lỗi Validation](notebooks/04_validation_audit.ipynb) · [Notebook Test lịch sử](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Ma trận nhầm lẫn](reports/final/confusion_test.png) · [Hiệu chỉnh](reports/final/calibration_test.png) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
-| 5 · Tổng kết | [Báo cáo 16 trang](reports/bao_cao_ml01.pdf) · [15 slide](reports/slides_m5.pdf) |
+| 5 · Tổng kết | [Báo cáo cập nhật 20 trang](reports/bao_cao_ml01_cap_nhat.pdf) · [15 slide cập nhật](reports/slides_m5_cap_nhat.pdf) · [Checklist](reports/checklist_moc5.md) · [Báo cáo cũ](reports/bao_cao_ml01.pdf) · [Slide cũ](reports/slides_m5.pdf) |
 
 Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-screening/commit/ea52661) được giữ nguyên. Các bản bổ sung có tên mốc trong commit. Notebook thành phần vẫn nằm trong [notebooks](notebooks/).
 
@@ -46,7 +51,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app/app.py
 ```
 
-Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và 3 yếu tố SHAP (permutation, tham chiếu trung vị Train). Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu. Nhập giới hạn 200 lượt trên 1.000 người để xem kịch bản ngưỡng 0,26. Mục lập kế hoạch độc lập với thanh trượt và ngưỡng dùng cho cá nhân.
+Trên Windows PowerShell, thay dòng kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Kho đã có [mô hình HistGB](models/final_model.joblib) huấn luyện trên 152.208 dòng BRFSS 2015 với scikit-learn 1.10.0. Có thể chạy ngay cả hai trang mà không cần CSV. Trang người dân hiển thị xác suất, nhóm nguy cơ và 3 yếu tố SHAP (permutation, tham chiếu trung vị Train). Nếu thiếu tệp mô hình, ứng dụng chỉ minh họa luật BMI và tuổi. Trang cán bộ đọc bảng validation đã lưu. Nhập giới hạn 200 lượt trên 1.000 người: ngưỡng lưới 0,26, ngưỡng chính xác 0,2532954; khoảng 200 lượt, Recall 56,94%, bỏ sót khoảng 60 ca/1.000. Mục lập kế hoạch độc lập với thanh trượt và ngưỡng dùng cho cá nhân.
 
 Bản huấn luyện lại dừng ở vòng 210. PR-AUC, recall và precision trên 50.736 dòng validation khớp [kết quả Mốc 3](reports/results_m3.csv) tại ngưỡng 0,1361175167518457. Các số liệu test vẫn lấy từ lần đánh giá ban đầu.
 
@@ -63,6 +68,9 @@ Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn ch
 - Chạy `python -m unittest discover -s tests -v` để kiểm tra mô hình đi kèm, giao diện, cấu hình tìm kiếm và huấn luyện thử trong thư mục tạm. Nếu có CSV gốc, bộ kiểm thử đối chiếu thêm các chỉ số validation và cả 59 dòng của bảng ngưỡng.
 - Dùng `jupyter lab` rồi chạy notebook 02_eda_train_only và 03_models_final theo thứ tự. Notebook 02_eda_final cũ giữ làm lịch sử. Mốc 3 thực hiện tìm kiếm 5 fold trên train, có thể tốn nhiều thời gian. Xem [không gian tìm kiếm cây](src/train_trees.py). Notebook 03 dùng RandomizedSearchCV cho hồi quy và ParameterSampler với StratifiedKFold cho cây. Để tái lập đúng kết quả hồi quy, mã giữ bộ giải liblinear của lần chạy gốc và lấy mẫu C trước khi quy đổi sang alpha = 1/C. scikit-learn 1.10.0 có cảnh báo liblinear sẽ bị loại bỏ ở bản sau.
 - Notebook 04_validation_audit đọc bảng validation mới; tái tạo bằng `python -m src.validation_audit`. Notebook 04_final_test đọc kết quả lịch sử, không chạy Test mới. Lệnh `python -m src.final_eval` mặc định model-only; chỉ tái lập Test lịch sử khi giảng viên xác nhận, bằng cờ `--evaluate-test --protocol-note`, lưu riêng trong reports/test_recheck. Không chọn lại theo Test.
+
+- Đối chiếu API RandomizedSearchCV cho cây (tùy chọn, chỉ Train): `python -m src.reproduce_randomized_search --model DecisionTree` (hoặc `RandomForest`, `HistGradientBoosting`). Mã đã kiểm thử nhỏ trên dữ liệu giả lập, chưa chạy toàn bộ; không ghi đè kết quả hoặc mô hình đã nộp.
+- Kiểm thử ngày 02/01/2027: 10/10 unit test thành công với CSV gốc, Python 3.12 và scikit-learn 1.10.0; không chấm Test mới.
 
 ## Phân công và sử dụng AI
 
