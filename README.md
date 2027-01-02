@@ -7,6 +7,19 @@ Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dù
 - [Notebook FULL](notebooks/ML01_FULL.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/thup1135/ml01-diabetes-screening/blob/main/notebooks/ML01_FULL.ipynb). Giữ `RUN_TEST_BO_SUNG=False` khi chưa được GV xác nhận; không chạy lại Test gốc để chọn mô hình.
 - [Báo cáo cuối kỳ cập nhật (20 trang)](reports/bao_cao_ml01_cap_nhat.pdf) · [Slide cuối kỳ cập nhật (15 slide)](reports/slides_m5_cap_nhat.pdf) · [Checklist Mốc 5](reports/checklist_moc5.md) · [Kịch bản quay video mới 2 phút 30 giây](reports/kich_ban_demo_moc5.md).
 
+## Hai phương án đánh giá Test Random Forest
+
+Trong notebook FULL, mục **Bảng 2. Kết quả Test bổ sung — Random Forest (đánh giá sau)** có hai phương án. Cả hai dùng chung Bảng 1 (HistGB, LR và hai baseline), giữ nguyên ngưỡng HistGB đã chọn và lịch sử Test gốc.
+
+| Phương án | Cài đặt ở đầu cell Bảng 2 | Kết quả |
+|---|---|---|
+| A — mặc định, chưa có/không có chấp thuận | `RUN_TEST_BO_SUNG = False`, `LY_DO_DUOC_PHEP = ""` | Không chấm Test mới; Bảng 2 hiển thị chưa đánh giá, để trống chỉ số nếu chưa có CSV |
+| B — sau khi giảng viên chấp thuận | `RUN_TEST_BO_SUNG = True`, điền nội dung xác nhận thật trong `LY_DO_DUOC_PHEP` | Đánh giá RF bổ sung một lần; cùng Test đã chia, RF và ngưỡng khóa từ Train/Validation; lưu riêng Bảng 2 và CI bootstrap AP |
+
+Giữ `RUN_MOC_4 = True`, `RUN_FULL_SEARCH = False` khi muốn hiển thị hai bảng theo cấu hình gốc. Nếu chưa được đồng ý, dùng A. Nếu được đồng ý, dùng B và lưu ngay cả hai tệp `reports/reproduced/test_bo_sung_random_forest/ket_qua.csv` và `predictions.npz` ra nơi lưu bền vững (Colab có thể mất file khi reset phiên). Lần sau khôi phục CSV vào cùng đường dẫn, giữ False và đọc lại kết quả; không chấm Test lần nữa. Không thay hoặc trộn Bảng 1 và Bảng 2; cập nhật báo cáo/slide chỉ khi có kết quả thực tế.
+
+Đã kiểm tra hai nhánh trên dữ liệu giả lập: False không gọi dự đoán Test; True thiếu xác nhận bị chặn; True mô phỏng có xác nhận dự đoán một lần; chạy lại đọc CSV. Không chấm Test thật trong kiểm thử này.
+
 ## Hồ sơ theo mốc
 
 | Mốc | Sản phẩm |
