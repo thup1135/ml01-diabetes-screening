@@ -4,21 +4,22 @@ Dự án học máy của **Huỳnh Như Ý** và **Phạm Thị Anh Thư**. Dù
 
 ## Bản tổng hợp để chạy và bảo vệ
 
-- [Notebook FULL](notebooks/ML01_FULL.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/thup1135/ml01-diabetes-screening/blob/main/notebooks/ML01_FULL.ipynb). Giữ `RUN_TEST_BO_SUNG=False` khi chưa được GV xác nhận; không chạy lại Test gốc để chọn mô hình.
-- [Báo cáo cuối kỳ cập nhật (20 trang)](reports/bao_cao_ml01_cap_nhat.pdf) · [Slide cuối kỳ cập nhật (15 slide)](reports/slides_m5_cap_nhat.pdf) · [Checklist Mốc 5](reports/checklist_moc5.md) · [Kịch bản quay video mới 2 phút 30 giây](reports/kich_ban_demo_moc5.md).
+- [Notebook FULL](notebooks/ML01_FULL.ipynb) · [Mở bằng Google Colab](https://colab.research.google.com/github/thup1135/ml01-diabetes-screening/blob/main/notebooks/ML01_FULL.ipynb). Hai bảng Test đã có số liệu; notebook đọc kết quả đã lưu. Không chạy lại Test để chọn mô hình.
+- [Báo cáo cuối kỳ cập nhật (25 trang)](reports/bao_cao_ml01_cap_nhat.pdf) · [Slide cuối kỳ cập nhật (15 slide)](reports/slides_m5_cap_nhat.pdf) · [Checklist Mốc 5](reports/checklist_moc5.md) · [Kịch bản quay video 2 phút 30 giây](reports/kich_ban_demo_moc5.md) · [Video minh họa AppTest 2:30](reports/demo_m5_minh_hoa.mp4). Video minh họa không phải bản quay màn hình tương tác; quay bản live nếu GV yêu cầu.
 
-## Hai phương án đánh giá Test Random Forest
+## Đánh giá Test bổ sung Random Forest và Decision Tree
 
-Trong notebook FULL, mục **Bảng 2. Kết quả Test bổ sung — Random Forest (đánh giá sau)** có hai phương án. Cả hai dùng chung Bảng 1 (HistGB, LR và hai baseline), giữ nguyên ngưỡng HistGB đã chọn và lịch sử Test gốc.
+Ngày 02/01/2027, dùng đúng tham số đã chọn qua CV Train và ngưỡng đã lưu ở Validation. Đối chiếu kết quả Validation và file chỉ số cũ, ghi khóa trước khi mở Test. Mỗi mô hình dự đoán trên 50.736 mẫu Test một lần. Bảng 1 gốc (HistGB, LR và hai baseline) giữ nguyên; Bảng 2 bổ sung tách riêng.
 
-| Phương án | Cài đặt ở đầu cell Bảng 2 | Kết quả |
-|---|---|---|
-| A — mặc định, chưa có/không có chấp thuận | `RUN_TEST_BO_SUNG = False`, `LY_DO_DUOC_PHEP = ""` | Không chấm Test mới; Bảng 2 hiển thị chưa đánh giá, để trống chỉ số nếu chưa có CSV |
-| B — sau khi giảng viên chấp thuận | `RUN_TEST_BO_SUNG = True`, điền nội dung xác nhận thật trong `LY_DO_DUOC_PHEP` | Đánh giá RF bổ sung một lần; cùng Test đã chia, RF và ngưỡng khóa từ Train/Validation; lưu riêng Bảng 2 và CI bootstrap AP |
+| Mô hình | AP | ROC-AUC | Brier | Recall | Precision | Ngưỡng Validation | KTC AP 95% |
+|---|---:|---:|---:|---:|---:|---:|---|
+| RandomForest | 0,4233 | 0,8245 | 0,1749 | 0,7981 | 0,2990 | 0.4877536287 | 0,4113–0,4331 |
+| DecisionTree | 0,4082 | 0,8150 | 0,1821 | 0,8034 | 0,2872 | 0.4895284436 | 0,3974–0,4193 |
 
-Giữ `RUN_MOC_4 = True`, `RUN_FULL_SEARCH = False` khi muốn hiển thị hai bảng theo cấu hình gốc. Nếu chưa được đồng ý, dùng A. Nếu được đồng ý, dùng B và lưu ngay cả hai tệp `reports/reproduced/test_bo_sung_random_forest/ket_qua.csv` và `predictions.npz` ra nơi lưu bền vững (Colab có thể mất file khi reset phiên). Lần sau khôi phục CSV vào cùng đường dẫn, giữ False và đọc lại kết quả; không chấm Test lần nữa. Không thay hoặc trộn Bảng 1 và Bảng 2; cập nhật báo cáo/slide chỉ khi có kết quả thực tế.
+HistGB vẫn là mô hình cuối, ngưỡng 0,1361175167518457, vì đã chọn dựa trên Validation. Không dùng kết quả Test bổ sung để chọn lại. Tập Test đã từng được mở, kết quả bổ sung không phải một bộ Test độc lập mới.
 
-Đã kiểm tra hai nhánh trên dữ liệu giả lập: False không gọi dự đoán Test; True thiếu xác nhận bị chặn; True mô phỏng có xác nhận dự đoán một lần; chạy lại đọc CSV. Không chấm Test thật trong kiểm thử này.
+- [Bảng 2](reports/test_bo_sung_rf_dt/ket_qua.csv) · [Khóa Train/Validation](reports/test_bo_sung_rf_dt/khoa_train_validation.json) · [Dự đoán đã lưu](reports/test_bo_sung_rf_dt/predictions.npz) · [Mã đánh giá](src/evaluate_test_supplement.py) · [Giải thích](reports/test_bo_sung_rf_dt/README.md).
+- Notebook FULL giữ RUN_MOC_4=True, RUN_FULL_SEARCH=False, RUN_TEST_BO_SUNG=True để hiển thị Bảng 2 đã chấm. Lý do: "Chấm bổ sung để so sánh theo mục C, không dùng để chọn mô hình". Cả hai bảng chỉ đọc kết quả Test. Script bổ sung có CSV thì in lại, không predict Test.
 
 ## Hồ sơ theo mốc
 
@@ -28,7 +29,7 @@ Giữ `RUN_MOC_4 = True`, `RUN_FULL_SEARCH = False` khi muốn hiển thị hai 
 | 2 · EDA | [EDA Train-only (bổ sung)](notebooks/02_eda_train_only.ipynb) · [EDA cũ (lịch sử)](notebooks/02_eda_final.ipynb) · [Chia tập](src/data_split.py) · [Biểu đồ](reports/figures/) |
 | 3 · Thực nghiệm | [Notebook mô hình](notebooks/03_models_final.ipynb) · [Validation](reports/results_m3.csv) · [Ảnh hưởng của đặc trưng](reports/ablation_m3.csv) · [Bảng hỏi 10 biến](reports/bang_hoi_10.md) · [Slide giữa kỳ](reports/slides_m3.pptx) |
 | 4 · Đánh giá và demo | [Phân tích lỗi Validation](notebooks/04_validation_audit.ipynb) · [Notebook Test lịch sử](notebooks/04_final_test.ipynb) · [Kết quả](reports/moc4_ket_qua.md) · [Ma trận nhầm lẫn](reports/final/confusion_test.png) · [Hiệu chỉnh](reports/final/calibration_test.png) · [Bảng Test](reports/final/so_sanh_test.csv) · [Ngưỡng trên 1.000 người](reports/final/bang_nguong.csv) · [Streamlit](app/app.py) · [Video minh họa 2 phút](reports/demo_m4.mp4) |
-| 5 · Tổng kết | [Báo cáo cập nhật 20 trang](reports/bao_cao_ml01_cap_nhat.pdf) · [15 slide cập nhật](reports/slides_m5_cap_nhat.pdf) · [Checklist](reports/checklist_moc5.md) · [Báo cáo cũ](reports/bao_cao_ml01.pdf) · [Slide cũ](reports/slides_m5.pdf) |
+| 5 · Tổng kết | [Báo cáo cập nhật 25 trang](reports/bao_cao_ml01_cap_nhat.pdf) · [15 slide cập nhật](reports/slides_m5_cap_nhat.pdf) · [Checklist](reports/checklist_moc5.md) · [Báo cáo cũ](reports/bao_cao_ml01.pdf) · [Slide cũ](reports/slides_m5.pdf) |
 
 Lịch sử cũ đến [ea52661](https://github.com/thup1135/ml01-diabetes-screening/commit/ea52661) được giữ nguyên. Các bản bổ sung có tên mốc trong commit. Notebook thành phần vẫn nằm trong [notebooks](notebooks/).
 
@@ -87,15 +88,18 @@ Nguồn [CDC BRFSS 2015, UCI 891](https://doi.org/10.24432/C53919). UCI dẫn ch
 
 ## Phân công và sử dụng AI
 
-- **Huỳnh Như Ý** phụ trách EDA, tiền xử lý, luật tham chiếu, đánh giá phân nhóm và giao diện người dân.
-- **Phạm Thị Anh Thư** phụ trách chia tập, đặc trưng, huấn luyện, tinh chỉnh, phân tích ngưỡng và giao diện cán bộ.
-- AI hỗ trợ viết và rà mã, kiểm thử, khôi phục bảng từ đầu ra notebook, biên soạn báo cáo, slide và video. Các chỉ số thực nghiệm lấy từ hồ sơ của nhóm.
+- Bàn giao cuối kỳ: [Rà soát EDA và toàn bộ app — Như Ý](reports/kiem_tra_eda_va_app_streamlit.md) · [Rà soát mô hình và slide — Anh Thư](reports/kiem_tra_mo_hinh_va_slide.md). Báo cáo 25 trang và slide 15 trang dùng chung khi bảo vệ.
+
+- **Huỳnh Như Ý** phụ trách hoàn thiện báo cáo, EDA, tiền xử lý, luật tham chiếu, đánh giá phân nhóm, toàn bộ app Streamlit (người dân và cán bộ), kiểm thử ứng dụng và video demo.
+- **Phạm Thị Anh Thư** phụ trách chia tập, đặc trưng, huấn luyện, tinh chỉnh, phân tích ngưỡng, rà soát hai bảng Test, slide cuối kỳ và README.
+- Đây là phân công hoàn tất Mốc 5; lịch sử và trách nhiệm ở các mốc cũ giữ nguyên.
+- AI hỗ trợ viết và rà mã, kiểm thử, khôi phục bảng từ đầu ra notebook, biên soạn báo cáo, slide và video. Các chỉ số thực nghiệm lấy từ hồ sơ của nhóm và lần chạy Test bổ sung đã lưu.
 
 ## Bổ sung rà soát sau nộp
 
 - Hash SHA-256 theo giá trị nguyên và thứ tự dòng: `dc49331d01d513539eb4a1a60be271f685f5324aa6f057fe7ebc2f421ac82476`. Kiểm tra cả cache hiện có, ZIP dự phòng và dữ liệu tự tải. Nếu file sai, `python data/download_data.py --force` sẽ chỉ thay sau khi xác minh thành công. Cache CV được khóa theo dữ liệu Train, tham số và phiên bản thư viện.
 - Đối chiếu bản binary với bản 3 lớp cùng thứ tự: 4.631 dòng tiền tiểu đường nằm ở nhãn binary 0; 35.346 dòng tiểu đường nằm ở nhãn 1; cần giảng viên xác nhận sự khác biệt với mô tả đề cương. Không đổi nhãn hay train để phù hợp cách diễn đạt.
 - EDA cũ mô tả toàn dữ liệu (có cả Test) và Test đã được mở trong bản nộp. Bản EDA mới chỉ dùng Train để giảm rò rỉ trong quy trình tương lai, không xóa việc Test lịch sử đã lộ. Không khẳng định Test cũ độc lập hoàn toàn.
-- Phân tích lỗi mới: [bảng validation](reports/validation/metrics_validation.csv), [Recall theo giới](reports/validation/recall_theo_Sex.csv), [theo tuổi](reports/validation/recall_theo_Age.csv), [20 FN](reports/validation/20_ca_am_tinh_gia.csv), [FN/TP](reports/validation/so_sanh_am_tinh_gia.csv), [ngân sách chính xác](reports/validation/budget_200_exact.csv). Tất cả dùng mô hình khóa và ngưỡng 0,1361175167518457. Không dùng Test trong lần sửa.
+- Phân tích lỗi mới: [bảng validation](reports/validation/metrics_validation.csv), [Recall theo giới](reports/validation/recall_theo_Sex.csv), [theo tuổi](reports/validation/recall_theo_Age.csv), [20 FN](reports/validation/20_ca_am_tinh_gia.csv), [FN/TP](reports/validation/so_sanh_am_tinh_gia.csv), [ngân sách chính xác](reports/validation/budget_200_exact.csv). Tất cả dùng mô hình khóa và ngưỡng 0,1361175167518457. Phần phân tích lỗi và ngưỡng không dùng Test; bảng RF/DT bổ sung được lưu riêng.
 - KTC 95% Wilson của Recall và Precision trên Test lịch sử được tính từ số đếm đã lưu: [bảng CI](reports/test_ci_from_saved_counts.csv). AP bootstrap Test không thể khôi phục từ bảng làm tròn; cần dự đoán gốc/quy trình được GV duyệt. Không bịa CI AP.
 - PDF, slide, video trước đó được giữ làm hồ sơ lịch sử. Dùng [phụ lục đính chính](reports/bo_sung_ra_soat.md) khi trình bày. Các số test cũ không thay đổi; không dùng Test để quyết định cải thiện.
